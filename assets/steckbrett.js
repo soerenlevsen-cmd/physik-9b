@@ -7,11 +7,13 @@
   const NAMEN = { W: "Leitung", L: "Lampe", S: "Schalter", A: "Multimeter (Stromstärke)", V: "Multimeter (Spannung)", Q: "Spannungsquelle 6 V" };
   const NS = "http://www.w3.org/2000/svg";
   let werkzeug = "W";
-  let teile = {};              // kanteId -> {t, zu, dreh}
+  let teile = {};
+  let FEHLER = new Set();              // kanteId -> {t, zu, dreh}
 
   const VORLAGEN = {
     leer: {},
     einfach: { "h-1-1": "S", "h-2-1": "L", "h-3-1": "W", "v-1-1": "W", "v-1-2": "W", "v-4-1": "W", "v-4-2": "W", "h-1-3": "W", "h-2-3": "Q", "h-3-3": "W" },
+    reihe3: { "h-1-1": "L", "h-2-1": "L", "h-3-1": "L", "v-1-1": "W", "v-1-2": "W", "v-4-1": "W", "v-4-2": "W", "h-1-3": "W", "h-2-3": "Q", "h-3-3": "W" },
     reihe: { "h-1-1": "S", "h-2-1": "L", "h-3-1": "L", "v-1-1": "W", "v-1-2": "W", "v-4-1": "W", "v-4-2": "W", "h-1-3": "W", "h-2-3": "Q", "h-3-3": "W" },
     parallel: { "h-1-0": "S", "h-2-0": "L", "h-3-0": "W", "h-1-1": "S", "h-2-1": "L", "h-3-1": "W", "v-1-0": "W", "v-4-0": "W", "v-1-1": "W", "v-1-2": "W", "v-4-1": "W", "v-4-2": "W", "h-1-3": "W", "h-2-3": "Q", "h-3-3": "W" },
     strom: { "h-1-1": "A", "h-2-1": "L", "h-3-1": "A", "v-1-1": "W", "v-1-2": "W", "v-4-1": "W", "v-4-2": "W", "h-1-3": "W", "h-2-3": "Q", "h-3-3": "W" },
@@ -31,11 +33,12 @@
   const px = c => X0 + c * D, py = r => Y0 + r * D;
 
   // ---------- Simulation (Knotenpotentialverfahren)
-  function rechne() {
+  function rechne(T) {
+    T = T || teile;
     const n = COLS * ROWS, G = Array.from({ length: n }, () => new Float64Array(n)), I = new Float64Array(n);
     const add = (a, b, g) => { G[a][a] += g; G[b][b] += g; G[a][b] -= g; G[b][a] -= g; };
     let masse = -1, hatQ = false;
-    for (const [id, p] of Object.entries(teile)) {
+    for (const [id, p] of Object.entries(T)) {
       const [[c1, r1], [c2, r2]] = enden(id); let a = knoten(c1, r1), b = knoten(c2, r2);
       if (p.t === "Q") {
         if (p.dreh) [a, b] = [b, a];             // a = Plus, b = Minus
@@ -56,14 +59,54 @@
     const v = new Float64Array(n);
     for (let i = n - 1; i >= 0; i--) { let s = M[i][n]; for (let j = i + 1; j < n; j++) s -= M[i][j] * v[j]; v[i] = s / M[i][i]; }
     const erg = {}; let kurz = false;
-    for (const [id, p] of Object.entries(teile)) {
+    for (const [id, p] of Object.entries(T)) {
       const [[c1, r1], [c2, r2]] = enden(id); let a = knoten(c1, r1), b = knoten(c2, r2);
       const du = v[a] - v[b];
       if (p.t === "Q") { if (p.dreh) [a, b] = [b, a]; const iq = (U - (v[a] - v[b])) / RQ; if (Math.abs(iq) > 3) kurz = true; erg[id] = { i: iq }; }
       else if (p.t === "S") erg[id] = { u: du, i: p.zu ? du / R.S : 0 };
       else erg[id] = { u: du, i: du / R[p.t] };
     }
-    return { erg, kurz };
+    const rot = new Set();
+    if (kurz) for (const [id, p] of Object.entries(T)) if (Math.abs(erg[id].i) > 3) rot.add(id);
+    return { erg, kurz, rot };
+  }
+
+  // ---------- Fehler beim Anschließen der Messgeräte erkennen
+  const lampenAn = (sim, T) => new Set(Object.entries(T).filter(([id, p]) => p.t === "L" && sim && !sim.kurz && Math.abs(sim.erg[id].u) > 0.5).map(([id]) => id));
+  function gruppen() {   // Knoten, die nur über Leitungen verbunden sind, gehören zusammen
+    const eltern = Array.from({ length: COLS * ROWS }, (_, i) => i);
+    const f = i => eltern[i] === i ? i : (eltern[i] = f(eltern[i]));
+    for (const [id, p] of Object.entries(teile)) if (p.t === "W") { const [[a, b], [c, d]] = enden(id); eltern[f(knoten(a, b))] = f(knoten(c, d)); }
+    return id => enden(id).map(([c, r]) => f(knoten(c, r))).sort().join("|");
+  }
+  function pruefe(sim) {
+    const meldungen = [], rot = new Set(sim ? sim.rot : []);
+    if (!sim) return { meldungen, rot };
+    const paar = gruppen();
+    const quellen = Object.values(teile).filter(p => p.t === "Q").length;
+    if (quellen > 1) meldungen.push("Ihr habt mehr als eine Spannungsquelle gesteckt. Benutzt für eure Schaltung nur eine.");
+    const jetzt = lampenAn(sim, teile);
+    for (const [id, p] of Object.entries(teile)) {
+      if (p.t === "A") {
+        const parallelZuQ = Object.entries(teile).some(([j, q]) => q.t === "Q" && paar(j) === paar(id));
+        const ohne = Object.assign({}, teile); delete ohne[id];
+        const sim2 = rechne(ohne), vorher = lampenAn(sim2, ohne);
+        const ueberbrueckt = [...vorher].some(l => !jetzt.has(l));
+        if (parallelZuQ) { rot.add(id); meldungen.push("<b>Multimeter A direkt an der Spannungsquelle!</b> Das ist ein Kurzschluss, in echt kann das Multimeter kaputtgehen. Das Multimeter A gehört in Reihe zum Wandler."); }
+        else if (ueberbrueckt) { rot.add(id); meldungen.push("<b>Multimeter A falsch angeschlossen:</b> Es steckt parallel zu einer Lampe. Die Ladungen nehmen den bequemen Weg durch das Multimeter, die Lampe bleibt dunkel. Das Multimeter A gehört <b>in Reihe</b>: Nehmt eine Leitung heraus und setzt das Multimeter in die Lücke."); }
+      }
+      if (p.t === "V") {
+        const mitDraht = Object.assign({}, teile); mitDraht[id] = { t: "W" };
+        const sim3 = rechne(mitDraht), dann = lampenAn(sim3, mitDraht);
+        const blockiert = [...dann].some(l => !jetzt.has(l));
+        const ueberSchalter = Object.entries(teile).some(([j, q]) => q.t === "S" && !q.zu && paar(j) === paar(id));
+        if (blockiert && !ueberSchalter) { rot.add(id); meldungen.push("<b>Multimeter V falsch angeschlossen:</b> Es steckt in Reihe. Das Multimeter V lässt fast keine Ladung durch, deshalb bleiben die Lampen dunkel. Steckt es <b>parallel zum Wandler</b>, also an seine zwei Anschlüsse."); }
+      }
+    }
+    if (sim.kurz && !meldungen.some(m => m.includes("Kurzschluss")) && ![...rot].some(id => teile[id] && teile[id].t === "A"))
+      meldungen.unshift("<b>Kurzschluss!</b> Die Ladungen nehmen einen Weg ohne Wandler. Das Netzgerät schaltet ab. Die rot markierten Bausteine gehören zum Kurzschluss-Weg.");
+    else if (sim.kurz) meldungen.unshift("<b>Kurzschluss!</b> Das Netzgerät schaltet ab.");
+    return { meldungen, rot };
   }
   const fmtI = i => { i = Math.abs(i) * 1000; return i < 0.5 ? "0 mA" : i < 1000 ? Math.round(i) + " mA" : (i / 1000).toFixed(1).replace(".", ",") + " A"; };
   const fmtU = u => Math.abs(u).toFixed(1).replace(".", ",") + " V";
@@ -115,8 +158,9 @@
       const { x, y, senk } = lage(id);
       const g = el("g", { transform: `translate(${x},${y}) rotate(${senk ? 90 : 0})` });
       const farbe = p.t === "Q" ? "#f6d9d6" : "#fbfbf8";
+      const fehlt = FEHLER.has(id);
       g.appendChild(el("rect", { x: -31, y: -16, width: 62, height: 32, rx: 5, fill: "#0003", transform: "translate(2,3)" }));
-      g.appendChild(el("rect", { x: -31, y: -16, width: 62, height: 32, rx: 5, fill: farbe, stroke: "#999" }));
+      g.appendChild(el("rect", { x: -31, y: -16, width: 62, height: 32, rx: 5, fill: farbe, stroke: fehlt ? "#d32f2f" : "#999", "stroke-width": fehlt ? 4 : 1 }));
       if (p.t === "L" && sim && !sim.kurz) {
         const u = Math.abs(sim.erg[id].u), hell = Math.min(1, Math.sqrt((u * u / R.L) / (U * U / R.L)));
         if (hell > 0.08) {
@@ -168,9 +212,10 @@
     for (const [id, p] of Object.entries(teile)) {
       const { x, y, senk } = lage(id);
       const g = el("g", { transform: `translate(${x},${y}) rotate(${senk ? 90 : 0})` });
-      g.appendChild(el("line", { x1: -45, y1: 0, x2: -29, y2: 0, stroke: ink, "stroke-width": 2.5 }));
-      g.appendChild(el("line", { x1: 29, y1: 0, x2: 45, y2: 0, stroke: ink, "stroke-width": 2.5 }));
-      g.appendChild(symbol(p.t, p, ink, karte));
+      const f = FEHLER.has(id) ? "#d32f2f" : ink;
+      g.appendChild(el("line", { x1: -45, y1: 0, x2: -29, y2: 0, stroke: f, "stroke-width": 2.5 }));
+      g.appendChild(el("line", { x1: 29, y1: 0, x2: 45, y2: 0, stroke: f, "stroke-width": 2.5 }));
+      g.appendChild(symbol(p.t, p, f, karte));
       svg.appendChild(g);
       beschrifte(svg, id, p, sim, x, y, senk, ink);
       enden(id).forEach(([c, r]) => { const k = c + "," + r; grad[k] = (grad[k] || 0) + 1; });
@@ -199,18 +244,19 @@
 
   function alles() {
     const sim = rechne();
+    const pr = pruefe(sim); FEHLER = pr.rot;
     const brett = document.getElementById("brett"), plan = document.getElementById("plan");
     zeichneBrett(brett, sim); trefferflaechen(brett);
     zeichnePlan(plan, sim); trefferflaechen(plan);
     const info = document.getElementById("sb-info");
     if (!sim) info.textContent = "Es fehlt noch eine Spannungsquelle.";
-    else if (sim.kurz) info.innerHTML = "<b>Kurzschluss!</b> Die Ladungen nehmen einen Weg ohne Wandler. Das Netzgerät schaltet ab. Sucht die Leitung, die am Wandler vorbeiführt.";
+    else if (pr.meldungen.length) info.innerHTML = pr.meldungen.join("<br><br>");
     else {
       const an = Object.entries(teile).filter(([id, p]) => p.t === "L" && Math.abs(sim.erg[id].u) > 0.5).length;
       const alle = Object.values(teile).filter(p => p.t === "L").length;
       info.textContent = alle ? `${an} von ${alle} Lampen leuchten.` : "Baut eine Lampe ein.";
     }
-    info.className = "hinweis" + (sim && sim.kurz ? " kurz" : "");
+    info.className = "hinweis" + (pr.meldungen.length ? " kurz" : "");
   }
 
   function lade(name) {
@@ -234,6 +280,8 @@
     ["brett", "plan"].forEach(i => document.getElementById(i).addEventListener("click", e => {
       const t = e.target.closest(".treffer"); if (t) tippe(t.dataset.id);
     }));
-    lade("einfach");
+    const ausHash = () => { const h = location.hash.slice(1); if (VORLAGEN[h]) { document.getElementById("vorlage").value = h; lade(h); return true; } return false; };
+    window.addEventListener("hashchange", ausHash);
+    if (!ausHash()) lade("einfach");
   });
 })();

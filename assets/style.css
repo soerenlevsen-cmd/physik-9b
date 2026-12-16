@@ -69,3 +69,6 @@ svg.sb .treffer:hover{fill:rgba(15,124,138,.15)}
 .sb-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media(max-width:600px){svg.sb{min-width:540px}}
 .sb-zwei>*{min-width:0}
+.sb-link{border:1px dashed var(--teal);border-radius:12px;padding:8px 12px;margin:10px 0;font-size:.95rem}
+.sb-link a{text-decoration:none}
+.sb-link a::before{content:"⚡ "}
