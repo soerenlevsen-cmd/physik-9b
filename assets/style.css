@@ -68,3 +68,4 @@ svg.sb .treffer:hover{fill:rgba(15,124,138,.15)}
 .hinweis.kurz{background:rgba(198,40,40,.12);border-color:var(--rot)}
 .sb-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media(max-width:600px){svg.sb{min-width:540px}}
+.sb-zwei>*{min-width:0}
