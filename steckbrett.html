@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Steckbrett · Physik 9b</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><header class="top"><div class="wrap"><a href="index.html"><div class="klein">Physik 9b</div><h1>Steckbrett</h1></a>
+<nav class="themen"><a href="index.html">Start</a><a href="stromkreis.html">Stromkreis, Reihe und parallel</a><a href="spannung.html">Spannung</a><a href="stromstaerke.html">Stromstärke messen</a><a href="knotenregel.html">Knotenregel und Gefahren</a><a href="energie.html">Energieumwandlungen</a><a href="stunden.html">Stunden</a><a href="probearbeit.html">Probearbeit</a><a href="steckbrett.html" class="akt">Steckbrett</a></nav></div></header>
+<main class="wrap">
+<p class="mute">Steckt eure Schaltung auf der Steckplatte. Der Schaltplan darunter entsteht von allein. Ihr könnt auch im Schaltplan bauen, dann erscheinen die Bausteine auf der Steckplatte.</p>
+<div class="karte">
+ <p style="margin-top:0"><b>So geht's:</b> 1. Baustein unten auswählen. 2. Auf einen freien Platz zwischen zwei Buchsen tippen. Tippt ihr auf einen Schalter, legt ihr ihn um. Mit „Entfernen“ nehmt ihr einen Baustein wieder heraus. Tippt ihr mit „Spannungsquelle“ auf die Spannungsquelle, tauscht ihr Plus und Minus.</p>
+ <div id="werkzeuge" class="werkzeuge"></div>
+ <label class="mute" style="display:block;margin-top:10px">Vorlage laden:
+  <select id="vorlage">
+   <option value="einfach">Einfacher Stromkreis</option><option value="reihe">Reihenschaltung</option>
+   <option value="parallel">Parallelschaltung</option><option value="strom">Stromstärke messen</option>
+   <option value="spannung">Spannung messen</option><option value="knoten">Knotenregel</option>
+   <option value="leer">Leere Steckplatte</option>
+  </select></label>
+</div>
+<p id="sb-info" class="hinweis" aria-live="polite"></p>
+<div class="sb-zwei">
+ <div class="karte"><h3 style="margin-top:0">Steckplatte</h3><div class="sb-wrap"><svg id="brett" viewBox="0 0 570 380" class="sb"></svg></div></div>
+ <div class="karte"><h3 style="margin-top:0">Schaltplan</h3><div class="sb-wrap"><svg id="plan" viewBox="0 0 570 380" class="sb"></svg></div></div>
+</div>
+<h2>Ideen zum Ausprobieren</h2>
+<div class="karte">
+<p><b>1.</b> Baut eine Reihenschaltung mit zwei Lampen. Öffnet den Schalter. Was passiert mit beiden Lampen?</p>
+<p><b>2.</b> Messt mit dem Multimeter V die Spannung an einer Lampe in Reihe und an einer Lampe parallel. Vergleicht.</p>
+<p><b>3.</b> Ladet die Vorlage „Knotenregel“. Prüft: Ist der Wert in der Hauptleitung die Summe der Zweige? Baut einen dritten Zweig dazu.</p>
+<p><b>4.</b> Steckt das Multimeter A parallel zu einer Lampe statt in Reihe. Was meldet das Netzgerät und warum?</p>
+<p><b>5.</b> ★★★ Baut eine Schaltung mit drei Lampen, in der eine Lampe hell leuchtet und zwei Lampen schwächer. Prüft mit dem Multimeter V.</p>
+</div>
+<p class="hinweis">Die Werte sind Modellwerte: Jede Lampe verhält sich hier wie unsere Lampe mit etwa 200&nbsp;mA bei 6&nbsp;V. Echte Lampen weichen etwas ab, weil sich ihr Draht beim Leuchten verändert.</p>
+
+<footer>Lernseite für die Klasse 9b. Hier wird nichts gespeichert und nichts gesendet. Fragen? Sprecht Herrn Levsen im Unterricht an.</footer>
+</main><script src="assets/quiz.js"></script><script src="assets/steckbrett.js"></script></body></html>
