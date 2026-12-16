@@ -288,19 +288,21 @@
     const res = reserviert();
     if (res[id] && !teile[id]) id = res[id];   // Tippen auf den Eckteil zählt als Tippen auf den Umschalter
     const p = teile[id];
-    if (p && p.t === "U" && werkzeug !== "X") {
-      if (werkzeug === "U") { for (let k = 1; k <= 4; k++) { const d = (p.dreh + k) % 4; if (umGeo(id, d).ok) { p.dreh = d; break; } } }
-      else p.zu = !p.zu;
+    if (p && werkzeug === "D") {   // Drehen: Umschalter drehen, Spannungsquelle umpolen
+      if (p.t === "U") { for (let k = 1; k <= 4; k++) { const d = (p.dreh + k) % 4; if (umGeo(id, d).ok) { p.dreh = d; break; } } }
+      if (p.t === "Q") p.dreh = !p.dreh;
       alles(); return;
     }
+    if (werkzeug === "D") return;
+    if (p && p.t === "U" && werkzeug !== "X") { p.zu = !p.zu; alles(); return; }
     if (werkzeug === "U" && !p) {
       let d = [0, 1, 2, 3].find(x => umGeo(id, x).ok);
       const r = umGeo(id, d).res; if (teile[r] && teile[r].t !== "U") delete teile[r];
       teile[id] = { t: "U", zu: false, dreh: d }; alles(); return;
     }
     if (werkzeug === "X") delete teile[id];
-    else if (p && p.t === "S" && werkzeug !== "Q") p.zu = !p.zu;
-    else if (p && p.t === "Q" && werkzeug === "Q") p.dreh = !p.dreh;
+    else if (p && p.t === "S") p.zu = !p.zu;
+    else if (p && p.t === "Q") return;
     else teile[id] = { t: werkzeug, zu: false, dreh: false };
     alles();
   }
@@ -333,11 +335,12 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     const leiste = document.getElementById("werkzeuge");
-    const knoepfe = [["W", "Leitung"], ["L", "Lampe"], ["S", "Schalter"], ["U", "Umschalter"], ["A", "Multimeter A"], ["V", "Multimeter V"], ["Q", "Spannungsquelle"], ["X", "Entfernen"]];
+    const knoepfe = [["W", "Leitung"], ["L", "Lampe"], ["S", "Schalter"], ["U", "Umschalter"], ["A", "Multimeter A"], ["V", "Multimeter V"], ["Q", "Spannungsquelle"], ["D", "Drehen"], ["X", "Entfernen"]];
     knoepfe.forEach(([k, name]) => {
       const b = document.createElement("button"); b.type = "button"; b.dataset.w = k; b.className = "wz" + (k === werkzeug ? " akt" : "");
       const s = el("svg", { viewBox: "-34 -18 68 36", width: 46, height: 24 });
       if (k === "X") s.appendChild(txt(0, 6, "✕", { "font-size": 20, fill: "var(--rot)" }));
+      else if (k === "D") s.appendChild(txt(0, 8, "↻", { "font-size": 24, fill: "var(--ink)" }));
       else if (k === "U") { s.setAttribute("viewBox", "-34 -18 68 36"); const u = "var(--ink)";
         [["-30,4", "-10,4"], ["-10,4", "12,-6"], ["14,-6", "30,-6"], ["14,10", "30,10"]].forEach(([a, b]) => { const [x1, y1] = a.split(","), [x2, y2] = b.split(","); s.appendChild(el("line", { x1, y1, x2, y2, stroke: u, "stroke-width": 2.5 })); });
         [[-10, 4], [14, -6], [14, 10]].forEach(([x, y]) => s.appendChild(el("circle", { cx: x, cy: y, r: 2.5, fill: u }))); }
