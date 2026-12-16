@@ -40,7 +40,7 @@ details{margin-top:8px}
 summary{cursor:pointer;color:var(--teal);font-weight:600}
 details .loes{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
 figure{margin:10px 0;text-align:center}
-figure svg{max-width:100%;height:auto}
+figure svg{width:440px;max-width:100%;height:auto}
 figcaption{font-size:.85rem;color:var(--mute)}
 .quiz .frage{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
 .quiz .opts{display:grid;gap:8px;margin-top:8px}
