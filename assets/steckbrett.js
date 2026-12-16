@@ -64,7 +64,7 @@
     for (const [id, p] of Object.entries(T)) {
       const [[c1, r1], [c2, r2]] = enden(id); let a = knoten(c1, r1), b = knoten(c2, r2);
       if (p.t === "Q") {
-        if (p.dreh) [a, b] = [b, a];             // a = Plus, b = Minus
+        if (!p.dreh) [a, b] = [b, a];            // a = Plus (ohne Drehung rechts bzw. unten), b = Minus
         const g = 1 / RQ; add(a, b, g); I[a] += U * g; I[b] -= U * g; hatQ = true; if (masse < 0) masse = b;
       } else if (p.t === "S") { if (p.zu) add(a, b, 1 / R.S); }
       else if (p.t === "U") { const g = umGeo(id, p.dreh), z = p.zu ? g.B : g.A; add(knoten(...g.M), knoten(...z), 1 / R.S); }
@@ -86,7 +86,7 @@
     for (const [id, p] of Object.entries(T)) {
       const [[c1, r1], [c2, r2]] = enden(id); let a = knoten(c1, r1), b = knoten(c2, r2);
       const du = v[a] - v[b];
-      if (p.t === "Q") { if (p.dreh) [a, b] = [b, a]; const iq = (U - (v[a] - v[b])) / RQ; if (Math.abs(iq) > 3) kurz = true; erg[id] = { i: iq }; }
+      if (p.t === "Q") { if (!p.dreh) [a, b] = [b, a]; const iq = (U - (v[a] - v[b])) / RQ; if (Math.abs(iq) > 3) kurz = true; erg[id] = { i: iq }; }
       else if (p.t === "S") erg[id] = { u: du, i: p.zu ? du / R.S : 0 };
       else if (p.t === "U") { const g = umGeo(id, p.dreh), z = p.zu ? g.B : g.A; erg[id] = { u: 0, i: (v[knoten(...g.M)] - v[knoten(...z)]) / R.S }; }
       else erg[id] = { u: du, i: du / R[p.t] };
@@ -218,7 +218,7 @@
       s.setAttribute("transform", "scale(0.9)");
       g.appendChild(s);
       if (p.t === "Q") {
-        const a = p.dreh ? 1 : -1;
+        const a = p.dreh ? -1 : 1;
         g.appendChild(el("circle", { cx: 25 * a, cy: 0, r: 4.5, fill: "#c62828" }));
         g.appendChild(el("circle", { cx: -25 * a, cy: 0, r: 4.5, fill: "#1565c0" }));
       }
@@ -238,7 +238,7 @@
     const t = txt(x + dx, y + dy, s, { "font-size": 14, "font-weight": 700, fill: p.t === "Q" ? ink : "var(--teal)", "text-anchor": senk ? "start" : "middle" });
     svg.appendChild(t);
     if (p.t === "Q") {
-      const plus = p.dreh ? 1 : -1, d = 8;
+      const plus = p.dreh ? -1 : 1, d = 8;
       const [ax, ay] = senk ? [x + 22, y + plus * d] : [x + plus * d, y - 22];
       const [bx, by] = senk ? [x + 22, y - plus * d] : [x - plus * d, y - 22];
       if (!senk) { t.setAttribute("y", y + 30); }
