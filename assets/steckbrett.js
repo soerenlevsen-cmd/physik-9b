@@ -4,6 +4,26 @@
   const U = 6;                 // Spannung der Spannungsquelle in V
   const R = { W: 1e-4, L: 30, A: 1e-4, V: 1e7, S: 1e-4 }; // Modellwiderstände in Ohm
   const RQ = 5e-4;             // Innenwiderstand der Spannungsquelle
+  // Umschalter: belegt eine Kante (Mitte -> Ausgang A) und ein Eck (Ausgang B). dreh 0..3 legt die Richtung fest.
+  function umGeo(id, dreh) {
+    const [o, c, r] = id.split("-"); const C = +c, Rr = +r;
+    let M, A, B;
+    if (o === "h") {
+      const t = [[[C, Rr], [C + 1, Rr], [C + 1, Rr + 1]], [[C, Rr], [C + 1, Rr], [C + 1, Rr - 1]], [[C + 1, Rr], [C, Rr], [C, Rr + 1]], [[C + 1, Rr], [C, Rr], [C, Rr - 1]]][dreh];
+      [M, A, B] = t;
+    } else {
+      const t = [[[C, Rr], [C, Rr + 1], [C + 1, Rr + 1]], [[C, Rr], [C, Rr + 1], [C - 1, Rr + 1]], [[C, Rr + 1], [C, Rr], [C + 1, Rr]], [[C, Rr + 1], [C, Rr], [C - 1, Rr]]][dreh];
+      [M, A, B] = t;
+    }
+    const ok = B[0] >= 0 && B[0] < COLS && B[1] >= 0 && B[1] < ROWS;
+    const res = A[0] === B[0] ? `v-${A[0]}-${Math.min(A[1], B[1])}` : `h-${Math.min(A[0], B[0])}-${A[1]}`;
+    return { M, A, B, ok, res };
+  }
+  function reserviert() {  // Kante zwischen den Ausgängen gehört zum Umschalter
+    const m = {};
+    for (const [id, p] of Object.entries(teile)) if (p.t === "U") m[umGeo(id, p.dreh).res] = id;
+    return m;
+  }
   const NAMEN = { W: "Leitung", L: "Lampe", S: "Schalter", A: "Multimeter (Stromstärke)", V: "Multimeter (Spannung)", Q: "Spannungsquelle 6 V" };
   const NS = "http://www.w3.org/2000/svg";
   let werkzeug = "W";
@@ -12,6 +32,9 @@
 
   const VORLAGEN = {
     leer: {},
+    umschalter: { "h-1-3": "W", "h-2-3": "Q", "h-3-3": "W", "v-1-2": "W", "v-1-1": "W", "h-1-1": ["U", 1], "h-2-1": "L", "h-3-1": "W", "h-2-0": "L", "h-3-0": "W", "v-4-0": "W", "v-4-1": "W", "v-4-2": "W" },
+    wechsel: { "h-1-1": ["U", 1], "h-2-1": "W", "h-2-0": "W", "h-3-1": ["U", 3], "v-4-1": "W", "v-4-2": "W", "h-3-3": "L", "h-2-3": "Q", "h-1-3": "W", "v-1-2": "W", "v-1-1": "W" },
+    ampel: { "h-1-0": ["U", 0], "h-2-0": "W", "h-3-0": "L", "h-2-1": ["U", 0], "h-3-1": "L", "h-3-2": "L", "v-4-0": "W", "v-4-1": "W", "v-4-2": "W", "h-3-3": "W", "h-2-3": "Q", "h-1-3": "W", "v-1-2": "W", "v-1-1": "W", "v-1-0": "W" },
     einfach: { "h-1-1": "S", "h-2-1": "L", "h-3-1": "W", "v-1-1": "W", "v-1-2": "W", "v-4-1": "W", "v-4-2": "W", "h-1-3": "W", "h-2-3": "Q", "h-3-3": "W" },
     reihe3: { "h-1-1": "L", "h-2-1": "L", "h-3-1": "L", "v-1-1": "W", "v-1-2": "W", "v-4-1": "W", "v-4-2": "W", "h-1-3": "W", "h-2-3": "Q", "h-3-3": "W" },
     reihe: { "h-1-1": "S", "h-2-1": "L", "h-3-1": "L", "v-1-1": "W", "v-1-2": "W", "v-4-1": "W", "v-4-2": "W", "h-1-3": "W", "h-2-3": "Q", "h-3-3": "W" },
@@ -44,6 +67,7 @@
         if (p.dreh) [a, b] = [b, a];             // a = Plus, b = Minus
         const g = 1 / RQ; add(a, b, g); I[a] += U * g; I[b] -= U * g; hatQ = true; if (masse < 0) masse = b;
       } else if (p.t === "S") { if (p.zu) add(a, b, 1 / R.S); }
+      else if (p.t === "U") { const g = umGeo(id, p.dreh), z = p.zu ? g.B : g.A; add(knoten(...g.M), knoten(...z), 1 / R.S); }
       else add(a, b, 1 / R[p.t]);
     }
     for (let i = 0; i < n; i++) G[i][i] += 1e-9;
@@ -64,6 +88,7 @@
       const du = v[a] - v[b];
       if (p.t === "Q") { if (p.dreh) [a, b] = [b, a]; const iq = (U - (v[a] - v[b])) / RQ; if (Math.abs(iq) > 3) kurz = true; erg[id] = { i: iq }; }
       else if (p.t === "S") erg[id] = { u: du, i: p.zu ? du / R.S : 0 };
+      else if (p.t === "U") { const g = umGeo(id, p.dreh), z = p.zu ? g.B : g.A; erg[id] = { u: 0, i: (v[knoten(...g.M)] - v[knoten(...z)]) / R.S }; }
       else erg[id] = { u: du, i: du / R[p.t] };
     }
     const rot = new Set();
@@ -140,6 +165,26 @@
     return g;
   }
 
+  function umZeichnen(id, p, ink, brett) {
+    const g = umGeo(id, p.dreh), P = ([c, r]) => [px(c), py(r)];
+    const [mx, my] = P(g.M), [ax, ay] = P(g.A), [bx, by] = P(g.B);
+    const dx = Math.sign(ax - mx), dy = Math.sign(ay - my), qx = Math.sign(bx - ax), qy = Math.sign(by - ay);
+    const pt = (s, t) => [mx + dx * s + qx * t, my + dy * s + qy * t];
+    const grp = el("g", {});
+    if (brett) {
+      const box = (x1, y1, x2, y2) => grp.appendChild(el("rect", { x: Math.min(x1, x2) - 16, y: Math.min(y1, y2) - 16, width: Math.abs(x2 - x1) + 32, height: Math.abs(y2 - y1) + 32, rx: 5, fill: "#fbfbf8", stroke: FEHLER.has(id) ? "#d32f2f" : "#999" }));
+      const [s1x, s1y] = pt(14, 0), [s2x, s2y] = pt(D - 14, 0), [s3x, s3y] = pt(D, 14), [s4x, s4y] = pt(D, D - 14);
+      box(s1x, s1y, s2x, s2y); box(s3x, s3y, s4x, s4y);
+    }
+    const L = (a, b, w) => grp.appendChild(el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: ink, "stroke-width": w || 2.5 }));
+    const piv = pt(30, 0), kA = pt(56, -11), kB = pt(56, 13), eckA = pt(72, -11), eckA2 = pt(72, 0), eckB = pt(D, 13);
+    L([mx, my], piv); L(kA, eckA); L(eckA, eckA2); L(eckA2, [ax, ay]); L(kB, eckB); L(eckB, [bx, by]);
+    [piv, kA, kB].forEach(q => grp.appendChild(el("circle", { cx: q[0], cy: q[1], r: 3, fill: ink })));
+    const ziel = p.zu ? kB : kA;
+    L(piv, [piv[0] + (ziel[0] - piv[0]) * 0.92, piv[1] + (ziel[1] - piv[1]) * 0.92], 3);
+    return grp;
+  }
+
   function lage(id) {
     const [[c1, r1], [c2, r2]] = enden(id);
     const x = (px(c1) + px(c2)) / 2, y = (py(r1) + py(r2)) / 2, senk = c1 === c2;
@@ -155,6 +200,7 @@
       svg.appendChild(el("circle", { cx: x, cy: y, r: 4, fill: "#222" }));
     }
     for (const [id, p] of Object.entries(teile)) {
+      if (p.t === "U") { svg.appendChild(umZeichnen(id, p, "#111", true)); continue; }
       const { x, y, senk } = lage(id);
       const g = el("g", { transform: `translate(${x},${y}) rotate(${senk ? 90 : 0})` });
       const farbe = p.t === "Q" ? "#f6d9d6" : "#fbfbf8";
@@ -210,6 +256,11 @@
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) svg.appendChild(el("circle", { cx: px(c), cy: py(r), r: 2, fill: "var(--line)" }));
     const grad = {};
     for (const [id, p] of Object.entries(teile)) {
+      if (p.t === "U") {
+        svg.appendChild(umZeichnen(id, p, FEHLER.has(id) ? "#d32f2f" : ink, false));
+        const gg = umGeo(id, p.dreh); [gg.M, gg.A, gg.B].forEach(([c, r]) => { const k = c + "," + r; grad[k] = (grad[k] || 0) + 1; });
+        continue;
+      }
       const { x, y, senk } = lage(id);
       const g = el("g", { transform: `translate(${x},${y}) rotate(${senk ? 90 : 0})` });
       const f = FEHLER.has(id) ? "#d32f2f" : ink;
@@ -234,7 +285,19 @@
   }
 
   function tippe(id) {
+    const res = reserviert();
+    if (res[id] && !teile[id]) id = res[id];   // Tippen auf den Eckteil zählt als Tippen auf den Umschalter
     const p = teile[id];
+    if (p && p.t === "U" && werkzeug !== "X") {
+      if (werkzeug === "U") { for (let k = 1; k <= 4; k++) { const d = (p.dreh + k) % 4; if (umGeo(id, d).ok) { p.dreh = d; break; } } }
+      else p.zu = !p.zu;
+      alles(); return;
+    }
+    if (werkzeug === "U" && !p) {
+      let d = [0, 1, 2, 3].find(x => umGeo(id, x).ok);
+      const r = umGeo(id, d).res; if (teile[r] && teile[r].t !== "U") delete teile[r];
+      teile[id] = { t: "U", zu: false, dreh: d }; alles(); return;
+    }
     if (werkzeug === "X") delete teile[id];
     else if (p && p.t === "S" && werkzeug !== "Q") p.zu = !p.zu;
     else if (p && p.t === "Q" && werkzeug === "Q") p.dreh = !p.dreh;
@@ -261,17 +324,24 @@
 
   function lade(name) {
     teile = {};
-    for (const [id, t] of Object.entries(VORLAGEN[name])) teile[id] = { t, zu: t === "S", dreh: false };
+    for (const [id, v] of Object.entries(VORLAGEN[name])) {
+      const [t, d] = Array.isArray(v) ? v : [v, 0];
+      teile[id] = { t, zu: t === "S", dreh: t === "U" ? d : false };
+    }
     alles();
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     const leiste = document.getElementById("werkzeuge");
-    const knoepfe = [["W", "Leitung"], ["L", "Lampe"], ["S", "Schalter"], ["A", "Multimeter A"], ["V", "Multimeter V"], ["Q", "Spannungsquelle"], ["X", "Entfernen"]];
+    const knoepfe = [["W", "Leitung"], ["L", "Lampe"], ["S", "Schalter"], ["U", "Umschalter"], ["A", "Multimeter A"], ["V", "Multimeter V"], ["Q", "Spannungsquelle"], ["X", "Entfernen"]];
     knoepfe.forEach(([k, name]) => {
       const b = document.createElement("button"); b.type = "button"; b.dataset.w = k; b.className = "wz" + (k === werkzeug ? " akt" : "");
       const s = el("svg", { viewBox: "-34 -18 68 36", width: 46, height: 24 });
-      if (k === "X") s.appendChild(txt(0, 6, "✕", { "font-size": 20, fill: "var(--rot)" })); else s.appendChild(symbol(k, { zu: false }, "var(--ink)", "var(--card)"));
+      if (k === "X") s.appendChild(txt(0, 6, "✕", { "font-size": 20, fill: "var(--rot)" }));
+      else if (k === "U") { s.setAttribute("viewBox", "-34 -18 68 36"); const u = "var(--ink)";
+        [["-30,4", "-10,4"], ["-10,4", "12,-6"], ["14,-6", "30,-6"], ["14,10", "30,10"]].forEach(([a, b]) => { const [x1, y1] = a.split(","), [x2, y2] = b.split(","); s.appendChild(el("line", { x1, y1, x2, y2, stroke: u, "stroke-width": 2.5 })); });
+        [[-10, 4], [14, -6], [14, 10]].forEach(([x, y]) => s.appendChild(el("circle", { cx: x, cy: y, r: 2.5, fill: u }))); }
+      else s.appendChild(symbol(k, { zu: false }, "var(--ink)", "var(--card)"));
       b.appendChild(s); b.appendChild(document.createTextNode(name));
       b.onclick = () => { werkzeug = k; leiste.querySelectorAll(".wz").forEach(x => x.classList.toggle("akt", x.dataset.w === k)); };
       leiste.appendChild(b);
