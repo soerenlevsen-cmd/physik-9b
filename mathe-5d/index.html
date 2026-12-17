@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rechenhelfer · Mathe 5d</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:#222;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:18px;line-height:1.4}
+header{background:#7a1f33;color:#fff;padding:14px 18px}
+header h1{margin:0;font-size:26px}
+header p{margin:2px 0 0;font-size:16px;opacity:.9}
+.wrap{max-width:900px;margin:0 auto;padding:12px 14px 40px}
+.tabs{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -4px 10px}
+.tabs button{-webkit-flex:1;flex:1;min-width:110px;margin:4px;padding:12px 8px;font-size:20px;font-weight:700;border:2px solid #7a1f33;background:#fff;color:#7a1f33;border-radius:12px}
+.tabs button.on{background:#7a1f33;color:#fff}
+.sub{display:-webkit-flex;display:flex;margin:0 -4px 8px}
+.sub button{margin:4px;padding:8px 14px;font-size:17px;border:2px solid #c55a11;background:#fff;color:#c55a11;border-radius:99px;font-weight:700}
+.sub button.on{background:#c55a11;color:#fff}
+.card{border:2px solid #ddd;border-radius:14px;padding:12px 14px;margin:10px 0}
+.eingabe{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center}
+.eingabe input{width:150px;font-size:26px;padding:8px 10px;border:2px solid #999;border-radius:10px;margin:4px;text-align:center}
+.eingabe .op{font-size:30px;font-weight:700;margin:0 4px}
+.go{font-size:20px;font-weight:700;background:#c55a11;color:#fff;border:0;border-radius:12px;padding:12px 20px;margin:4px}
+.chips{margin-top:6px;font-size:15px;color:#555}
+.chips button{font-size:15px;margin:3px;padding:6px 10px;border:1px solid #999;background:#f4f4f4;border-radius:99px}
+.rechen{margin:8px 0;text-align:center}
+table.v{border-collapse:collapse;margin:0 auto;font-family:"Courier New",Courier,monospace}
+table.v td{width:50px;height:46px;text-align:center;font-size:38px;font-weight:700;padding:0;position:relative}
+table.v td.k{font-size:20px;height:26px;color:#c55a11;font-weight:700}
+table.v td.hi{background:#ffe7d2}
+table.v td.res{color:#c55a11}
+table.v td.old{text-decoration:line-through;color:#999}
+table.v tr.line td{border-bottom:3px solid #222;height:46px}
+table.v td.op{width:40px}
+.text{font-size:22px;min-height:96px;margin:6px 0;padding:10px 12px;background:#fff6ee;border-radius:12px}
+.text b{color:#c55a11}
+.nav{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.nav button{font-size:20px;font-weight:700;margin:4px;padding:12px 18px;border:2px solid #7a1f33;background:#fff;color:#7a1f33;border-radius:12px}
+.nav button.main{background:#7a1f33;color:#fff}
+.nav button:disabled{opacity:.35}
+.pruef input{width:170px;font-size:24px;padding:6px 10px;border:2px solid #999;border-radius:10px;text-align:center}
+.pruef button{font-size:18px;font-weight:700;padding:10px 16px;margin-left:6px;border:2px solid #7a1f33;background:#fff;color:#7a1f33;border-radius:10px}
+.ok{color:#1a7f37;font-weight:700}.nein{color:#b3261e;font-weight:700}
+.msg{color:#b3261e;font-weight:700;margin:6px 0}
+table.t{border-collapse:collapse;margin:8px auto;font-size:24px}
+table.t th,table.t td{border:2px solid #aaa;padding:6px 14px;text-align:center}
+table.t th{background:#f0e6e8;font-size:18px}
+table.t td.o{color:#c55a11;font-weight:700}
+.hint{font-size:16px;color:#555}
+.dots{max-width:100%;height:auto}
+.hide{display:none}
+.zt button{font:inherit;background:none;border:0;color:inherit;font-weight:700;padding:0}
+.r2{font-size:20px;margin:6px 0}
+</style></head>
+<body>
+<header><h1>Rechenhelfer</h1><p>Mathe 5d · Rechne vor und vergleiche mit deinem Blatt</p></header>
+<div class="wrap">
+<div class="tabs" id="tabs"><button data-m="plus">Plus</button><button data-m="minus">Minus</button><button data-m="mal">Mal</button><button data-m="zahlen">Zahlen</button></div>
+
+<div id="rechner">
+ <div class="sub hide" id="subs"><button data-s="spalten">Schriftlich</button><button data-s="kreuz">Malkreuz</button><button data-s="punkte">Punktefeld</button></div>
+ <div class="card">
+  <div class="eingabe"><input id="ea" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><span class="op" id="eop">+</span><input id="eb" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><button class="go" id="go">Rechne vor</button></div>
+  <div class="chips" id="chips"></div>
+  <div class="msg" id="msg"></div>
+ </div>
+ <div id="out" class="hide">
+  <div id="stage" class="rechen"></div>
+  <div class="text" id="text"></div>
+  <div class="nav"><button id="bBack">◀ Zurück</button><button id="bNext" class="main">Weiter ▶</button><button id="bAll">Alles zeigen</button><button id="bNew">Von vorn</button></div>
+  <div class="card pruef" id="pruef"><b>Mein Ergebnis:</b> <input id="mine" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><button id="bCheck">Vergleichen</button> <span id="cres"></span></div>
+ </div>
+</div>
+
+<div id="zahlen" class="hide">
+ <div class="card"><div class="eingabe"><input id="zn" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Zahl"><button class="go" id="zgo">Zeige</button></div>
+ <div class="chips">Zum Beispiel: <button data-z="6018">6.018</button><button data-z="4305">4.305</button><button data-z="5687">5.687</button><button data-z="5120">5.120</button><button data-z="9000">9.000</button></div><div class="msg" id="zmsg"></div></div>
+ <div id="zout" class="hide"></div>
+</div>
+<p class="hint">Tipp: Rechne zuerst auf deinem Blatt. Dann prüfe hier, Schritt für Schritt. Wenn dein Ergebnis anders ist, suche die Stelle, an der es anders wird.</p>
+</div>
+
+<script>
+/* ===== Rechenlogik (ohne Bildschirm) ===== */
+var NAME=['Einer','Zehner','Hunderter','Tausender','Zehntausender','Hunderttausender','Million'];
+var PL=['Einern','Zehnern','Hundertern','Tausendern','Zehntausendern','Hunderttausendern','Millionen'];
+function digs(s){var r=[],i;for(i=s.length-1;i>=0;i--)r.push(parseInt(s.charAt(i),10));return r;}
+function fmt(n){var s=String(n),o='',i,c=0;for(i=s.length-1;i>=0;i--){o=s.charAt(i)+o;c++;if(c%3===0&&i>0)o='.'+o;}return o;}
+function clone(o){var k,r={};for(k in o){if(o.hasOwnProperty(k)){r[k]=(o[k] instanceof Array)?o[k].slice():o[k];}}return r;}
+function schnitt(n){var d=String(n).length,p=Math.pow(10,Math.max(d-2,1));return Math.round(n/p)*p;}
+function cp(c){var r={},k;for(k in c)r[k]=c[k];return r;}
+
+function planPlus(A,B){
+  var a=digs(String(A)),b=digs(String(B)),n=Math.max(a.length,b.length),res=[],car={},c=0,i,s,w,t,st=[];
+  var total=A+B,N=Math.max(n,String(total).length);
+  function snap(hi){return {kind:'plus',N:N,a:a,b:b,res:res.slice(),car:cp(car),hi:hi};}
+  st.push({t:'Schreibe die Zahlen genau untereinander: <b>Einer unter Einer</b>, Zehner unter Zehner. Wir rechnen von rechts nach links.',s:snap(-1)});
+  for(i=0;i<n;i++){
+    var x=i<a.length?a[i]:0,y=i<b.length?b[i]:0;s=x+y+c;w=s%10;var nc=Math.floor(s/10);
+    t=NAME[i]+': '+x+' + '+y+(c?' + '+c:'')+' = <b>'+s+'</b>. ';
+    t+=nc?'Schreibe <b>'+w+'</b>, merke <b>'+nc+'</b>.':'Schreibe <b>'+w+'</b>.';
+    res[i]=w;c=nc;if(c)car[i+1]=c;
+    st.push({t:t,s:snap(i)});
+  }
+  if(c>0){res[n]=c;st.push({t:'Schreibe die gemerkte <b>'+c+'</b> vorne hin.',s:snap(n)});}
+  var sa=schnitt(A),sb=schnitt(B);
+  st.push({t:'Fertig: '+fmt(A)+' + '+fmt(B)+' = <b>'+fmt(total)+'</b><br><span class="hint">Überschlag: '+fmt(sa)+' + '+fmt(sb)+' = '+fmt(sa+sb)+'. Das Ergebnis muss in der Nähe liegen.</span>',s:snap(-1)});
+  return {steps:st,result:total};
+}
+function planMinus(A,B){
+  var a=digs(String(A)),b=digs(String(B)),n=a.length,top=a.slice(),res=[],adj={},i,j,st=[],d;
+  var total=A-B;
+  function snap(hi){return {kind:'minus',N:n,a:a,b:b,res:res.slice(),adj:cp(adj),hi:hi,rl:String(total).length};}
+  st.push({t:'Schreibe die Zahlen genau untereinander: <b>Einer unter Einer</b>, Zehner unter Zehner. Wir rechnen von rechts nach links.',s:snap(-1)});
+  for(i=0;i<String(total).length;i++){
+    var y=i<b.length?b[i]:0,x=top[i];
+    if(x<y){
+      for(j=i+1;j<n&&top[j]===0;j++){}
+      var old=top[j];
+      var t1;
+      if(j===i+1){t1=NAME[i]+': '+x+' − '+y+' geht nicht, denn '+x+' ist kleiner als '+y+'. <b>Entbündeln:</b> Bei den '+NAME[j]+'n wird aus '+old+' eine '+(old-1)+'. Aus '+x+' wird <b>'+(x+10)+'</b>.';}
+      else{t1=NAME[i]+': '+x+' − '+y+' geht nicht. Bei den '+NAME[i+1]+'n steht 0, also gehen wir weiter nach links. Bei den '+NAME[j]+'n wird aus '+old+' eine '+(old-1)+'. Die Nullen dazwischen werden zu 9. Aus '+x+' wird <b>'+(x+10)+'</b>.';}
+      top[j]=old-1;adj[j]=top[j];var k;for(k=i+1;k<j;k++){top[k]=9;adj[k]=9;}
+      top[i]=x+10;adj[i]=top[i];
+      st.push({t:t1,s:snap(i)});
+      x=top[i];
+    }
+    d=x-y;res[i]=d;
+    st.push({t:NAME[i]+': '+x+' − '+y+' = <b>'+d+'</b>. Schreibe <b>'+d+'</b>.',s:snap(i)});
+  }
+  var sa=schnitt(A),sb=schnitt(B);
+  st.push({t:'Fertig: '+fmt(A)+' − '+fmt(B)+' = <b>'+fmt(total)+'</b><br><span class="hint">Überschlag: '+fmt(sa)+' − '+fmt(sb)+' = '+fmt(sa-sb)+'. Das Ergebnis muss in der Nähe liegen.</span>',s:snap(-1)});
+  return {steps:st,result:total};
+}
+function planMal(A,B){
+  var a=digs(String(A)),n=a.length,res=[],car={},c=0,i,st=[],total=A*B,N=Math.max(n,String(total).length);
+  function snap(hi){return {kind:'mal',N:N,a:a,b:B,res:res.slice(),car:cp(car),hi:hi};}
+  st.push({t:'Schreibe die Aufgabe auf. Wir rechnen von rechts nach links: Jede Ziffer wird mit <b>'+B+'</b> malgenommen. Die gemerkte Zahl schreiben wir klein dazu.',s:snap(-1)});
+  for(i=0;i<n;i++){
+    var p=a[i]*B+c,w=p%10,nc=Math.floor(p/10),t;
+    t=NAME[i]+': '+a[i]+' · '+B+' = '+(a[i]*B)+(c?', dazu '+c+' ist <b>'+p+'</b>':'')+'. ';
+    t+=nc?'Schreibe <b>'+w+'</b>, merke <b>'+nc+'</b>.':'Schreibe <b>'+w+'</b>.';
+    res[i]=w;c=nc;if(c)car[i+1]=c;
+    st.push({t:t,s:snap(i)});
+  }
+  if(c>0){res[n]=c;st.push({t:'Schreibe die gemerkte <b>'+c+'</b> vorne hin.',s:snap(n)});}
+  var sa=schnitt(A);
+  st.push({t:'Fertig: '+fmt(A)+' · '+B+' = <b>'+fmt(total)+'</b><br><span class="hint">Überschlag: '+fmt(sa)+' · '+B+' = '+fmt(sa*B)+'. Das Ergebnis muss in der Nähe liegen.</span>',s:snap(-1)});
+  return {steps:st,result:total};
+}
+function teile(n){var s=String(n),r=[],i;for(i=0;i<s.length;i++){if(s.charAt(i)!=='0')r.push(parseInt(s.charAt(i),10)*Math.pow(10,s.length-1-i));}return r;}
+function runden(n,p){var below=Math.floor((n%p)/(p/10)),down=Math.floor(n/p)*p,res=below>=5?down+p:down;return {below:below,res:res};}
+/* ===== Ende Rechenlogik ===== */
+
+var $=function(i){return document.getElementById(i);};
+var mode='plus',sub='spalten',plan=null,idx=0,showAll=false;
+
+function gridHTML(s){
+  var N=s.N,h='<table class="v">',i,col;
+  var colOf=function(i){return N-1-i;};
+  var cols=N+(s.kind==='mal'?2:1);
+  function cell(cls,txt){return '<td class="'+cls+'">'+txt+'</td>';}
+  // Kopfzeile (Entbündeln)
+  if(s.kind==='minus'){h+='<tr><td class="k"></td>';for(col=0;col<N;col++){i=N-1-col;var v=s.adj[i];h+=cell('k',(v!==undefined)?v:'');}h+='</tr>';}
+  // Zeile 1
+  h+='<tr><td class="op"></td>';
+  for(col=0;col<N;col++){i=N-1-col;var dg=i<s.a.length?s.a[i]:'';var cls=(s.hi===i?'hi ':'');if(s.kind==='minus'&&s.adj[i]!==undefined)cls+='old ';h+=cell(cls,dg);}
+  if(s.kind==='mal'){h+=cell('', '·')+cell('',s.b);}
+  h+='</tr>';
+  if(s.kind!=='mal'){
+    h+='<tr class="line"><td class="op">'+(s.kind==='plus'?'+':'−')+'</td>';
+    for(col=0;col<N;col++){i=N-1-col;h+=cell(s.hi===i?'hi':'',i<s.b.length?s.b[i]:'');}
+    h+='</tr>';
+  }else{
+    h+='<tr class="line"><td class="op"></td>';for(col=0;col<N+2;col++)h+='<td></td>';h+='</tr>';
+  }
+  // Merkzeile
+  if(s.kind!=='minus'){h+='<tr><td class="k"></td>';for(col=0;col<N;col++){i=N-1-col;h+=cell('k',s.car[i]!==undefined?s.car[i]:'');}if(s.kind==='mal')h+='<td class="k"></td><td class="k"></td>';h+='</tr>';}
+  // Ergebnis
+  h+='<tr><td class="op"></td>';
+  for(col=0;col<N;col++){i=N-1-col;var rv=s.res[i];var show=rv!==undefined;if(s.kind==='minus'&&i>=s.rl)show=false;h+=cell('res'+(s.hi===i?' hi':''),show?rv:'');}
+  if(s.kind==='mal')h+='<td></td><td></td>';
+  h+='</tr></table>';
+  return h;
+}
+function render(){
+  if(!plan)return;
+  var last=plan.steps.length-1;if(showAll)idx=last;
+  var st=plan.steps[idx];
+  $('stage').innerHTML=gridHTML(st.s);
+  $('text').innerHTML=st.t;
+  $('bBack').disabled=idx===0;$('bNext').disabled=idx===last;
+}
+function readNum(id){var v=$(id).value.replace(/[^0-9]/g,'');return v===''?null:v;}
+function setMsg(t){$('msg').innerHTML=t||'';}
+function go(){
+  setMsg('');$('cres').innerHTML='';
+  var as=readNum('ea'),bs=readNum('eb');
+  if(as===null||bs===null){setMsg('Bitte schreibe in beide Felder eine Zahl.');return;}
+  var A=parseInt(as,10),B=parseInt(bs,10);
+  if(as.length>6||bs.length>6){setMsg('Die Zahlen dürfen höchstens 6 Ziffern haben.');return;}
+  if(mode==='minus'&&A<B){setMsg('Die erste Zahl muss größer sein als die zweite.');return;}
+  if(mode==='mal'&&sub==='spalten'&&(B<1||B>9)){setMsg('Beim schriftlichen Malnehmen steht hier eine Zahl von 1 bis 9 hinten. Für größere Zahlen nimm das Malkreuz.');return;}
+  if(mode==='mal'&&sub==='kreuz'&&(as.length>4||bs.length>2)){setMsg('Das Malkreuz geht bis 4 Ziffern mal 2 Ziffern.');return;}
+  if(mode==='mal'&&sub==='punkte'&&(A>15||B>10||A<1||B<1)){setMsg('Das Punktefeld zeichne ich bis 15 mal 10. Für größere Zahlen nimm das Malkreuz.');return;}
+  showAll=false;idx=0;
+  $('out').className='';
+  if(mode==='mal'&&sub==='kreuz'){showKreuz(A,B);return;}
+  if(mode==='mal'&&sub==='punkte'){showPunkte(A,B);return;}
+  plan=(mode==='plus')?planPlus(A,B):(mode==='minus')?planMinus(A,B):planMal(A,B);
+  $('pruef').className='card pruef';
+  document.querySelector('.nav').className='nav';
+  render();
+}
+function showKreuz(A,B){
+  plan=null;
+  var pa=teile(A),pb=teile(B),h='<table class="t"><tr><th>·</th>',i,j,sum=0,parts=[];
+  for(j=0;j<pb.length;j++)h+='<th>'+fmt(pb[j])+'</th>';
+  h+='</tr>';
+  for(i=0;i<pa.length;i++){h+='<tr><th>'+fmt(pa[i])+'</th>';for(j=0;j<pb.length;j++){var p=pa[i]*pb[j];sum+=p;parts.push(fmt(p));h+='<td class="o">'+fmt(p)+'</td>';}h+='</tr>';}
+  h+='</table>';
+  $('stage').innerHTML=h;
+  $('text').innerHTML='Zerlege beide Zahlen in Hunderter, Zehner und Einer. Rechne jedes Feld. Dann <b>addiere</b> alle Felder:<br><b>'+parts.join(' + ')+' = '+fmt(sum)+'</b><br><span class="hint">'+fmt(A)+' · '+fmt(B)+' = '+fmt(sum)+'</span>';
+  document.querySelector('.nav').className='nav hide';
+  $('pruef').className='card pruef';
+  window.lastResult=sum;
+}
+function showPunkte(A,B){
+  plan=null;
+  var r,c,s='',size=36,W=A*size+20,H=B*size+20;
+  var cut=A>10?10:0;
+  for(r=0;r<B;r++)for(c=0;c<A;c++){var col=(cut&&c>=cut)?'#7a4fd0':'#c55a11';s+='<circle cx="'+(c*size+size/2+10)+'" cy="'+(r*size+size/2+10)+'" r="13" fill="'+col+'"/>';}
+  if(cut)s+='<line x1="'+(cut*size+10)+'" x2="'+(cut*size+10)+'" y1="2" y2="'+(H-2)+'" stroke="#222" stroke-width="3" stroke-dasharray="6 5"/>';
+  $('stage').innerHTML='<svg class="dots" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'+s+'</svg>';
+  var t='<b>'+B+' Reihen mit je '+A+' Punkten.</b> ';
+  if(cut)t+='<br>Zerlegt: '+B+' · 10 + '+B+' · '+(A-10)+' = '+(B*10)+' + '+(B*(A-10))+' = <b>'+(A*B)+'</b>';else t+='<br>'+A+' · '+B+' = <b>'+(A*B)+'</b>';
+  $('text').innerHTML=t+'<br><span class="hint">Das Punktefeld ist so gedreht: '+B+' Reihen, '+A+' Spalten. Du darfst auch '+B+' · '+A+' rechnen.</span>';
+  document.querySelector('.nav').className='nav hide';
+  window.lastResult=A*B;
+}
+function result(){
+  if(plan)return plan.result;
+  return window.lastResult;
+}
+function check(){
+  var m=readNum('mine');
+  if(m===null){$('cres').innerHTML='<span class="nein">Schreibe zuerst dein Ergebnis auf.</span>';return;}
+  var r=result();
+  if(parseInt(m,10)===r)$('cres').innerHTML='<span class="ok">✔ Dein Ergebnis stimmt: '+fmt(r)+'</span>';
+  else $('cres').innerHTML='<span class="nein">Dein Ergebnis ist anders. Gehe die Schritte durch und suche die Stelle.</span>';
+}
+function zahlenZeige(){
+  var s=readNum('zn');$('zmsg').innerHTML='';
+  if(s===null){$('zmsg').innerHTML='Bitte schreibe eine Zahl auf.';return;}
+  if(s.length>6){$('zmsg').innerHTML='Die Zahl darf höchstens 6 Ziffern haben.';return;}
+  var n=parseInt(s,10),d=digs(String(n)),i,h='';
+  var heads=['HT','ZT','T','H','Z','E'],names=['Hunderttausender','Zehntausender','Tausender','Hunderter','Zehner','Einer'];
+  h+='<div class="card"><b>Stellenwerttafel</b> <span class="hint">(tippe eine Ziffer an)</span><table class="t zt"><tr>';
+  for(i=0;i<6;i++)h+='<th>'+heads[i]+'</th>';
+  h+='</tr><tr>';
+  for(i=5;i>=0;i--){var v=i<d.length?d[i]:'';h+='<td>'+(v===''?'':'<button data-p="'+i+'">'+v+'</button>')+'</td>';}
+  h+='</tr></table><div class="text" id="wert">Die Zahl heißt: <b>'+fmt(n)+'</b></div></div>';
+  h+='<div class="card"><b>Vorgänger und Nachfolger</b><table class="t"><tr><th>Vorgänger</th><th>Zahl</th><th>Nachfolger</th></tr><tr><td class="o">'+(n>0?fmt(n-1):'–')+'</td><td>'+fmt(n)+'</td><td class="o">'+fmt(n+1)+'</td></tr></table></div>';
+  var ps=[10,100,1000],pn=['Zehner','Hunderter','Tausender'];
+  h+='<div class="card"><b>Runden</b><table class="t"><tr><th>Zahl</th>';
+  for(i=0;i<3;i++)h+='<th>auf '+pn[i]+'</th>';
+  h+='</tr><tr><td>'+fmt(n)+'</td>';
+  var tx='';
+  for(i=0;i<3;i++){var r=runden(n,ps[i]);h+='<td class="o">'+fmt(r.res)+'</td>';
+    var lookName=NAME[i];
+    tx+='Auf '+pn[i]+': Schau auf die '+lookName+'-Ziffer. Das ist die <b>'+r.below+'</b>. '+(r.below>=5?'5 oder mehr: <b>aufrunden</b>.':'Weniger als 5: <b>abrunden</b>.')+' Ergebnis: <b>'+fmt(r.res)+'</b><br>';}
+  h+='</tr></table><div class="text">'+tx+'</div></div>';
+  $('zout').innerHTML=h;$('zout').className='';
+  var bs=$('zout').getElementsByTagName('button');
+  var names2=names;
+  for(i=0;i<bs.length;i++)(function(b){b.onclick=function(){var p=parseInt(b.getAttribute('data-p'),10),dv=d[p];$('wert').innerHTML='Die Ziffer <b>'+dv+'</b> steht bei den '+PL[p]+'. Ihr Wert ist <b>'+fmt(dv*Math.pow(10,p))+'</b>.';};})(bs[i]);
+}
+var CHIPS={plus:[[2358,4536],[5689,3745]],minus:[[8452,3167],[5004,1736]],mal:[[37,3],[253,4],[238,4],[126,4]]};
+function setMode(m){
+  mode=m;var bs=$('tabs').getElementsByTagName('button'),i;
+  for(i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-m')===m?'on':'';
+  var z=m==='zahlen';
+  $('rechner').className=z?'hide':'';$('zahlen').className=z?'':'hide';
+  $('subs').className=(m==='mal')?'sub':'sub hide';
+  $('eop').innerHTML=m==='plus'?'+':m==='minus'?'−':'·';
+  $('out').className='hide';plan=null;setMsg('');
+  var h='Aufgaben aus der Übungsarbeit: ',c=CHIPS[m]||[];
+  for(i=0;i<c.length;i++)h+='<button data-a="'+c[i][0]+'" data-b="'+c[i][1]+'">'+fmt(c[i][0])+' '+$('eop').innerHTML+' '+fmt(c[i][1])+'</button>';
+  $('chips').innerHTML=z?'':h;
+  var cb=$('chips').getElementsByTagName('button');
+  for(i=0;i<cb.length;i++)(function(b){b.onclick=function(){$('ea').value=b.getAttribute('data-a');$('eb').value=b.getAttribute('data-b');go();};})(cb[i]);
+  setSub(sub);
+}
+function setSub(s){
+  sub=s;var bs=$('subs').getElementsByTagName('button'),i;
+  for(i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-s')===s?'on':'';
+  $('out').className='hide';
+}
+(function(){
+  var bs=$('tabs').getElementsByTagName('button'),i;
+  for(i=0;i<bs.length;i++)(function(b){b.onclick=function(){setMode(b.getAttribute('data-m'));};})(bs[i]);
+  var ss=$('subs').getElementsByTagName('button');
+  for(i=0;i<ss.length;i++)(function(b){b.onclick=function(){setSub(b.getAttribute('data-s'));if($('ea').value&&$('eb').value)go();};})(ss[i]);
+  $('go').onclick=go;
+  $('bNext').onclick=function(){if(plan&&idx<plan.steps.length-1){idx++;render();}};
+  $('bBack').onclick=function(){if(idx>0){idx--;render();}};
+  $('bAll').onclick=function(){showAll=true;render();};
+  $('bNew').onclick=function(){showAll=false;idx=0;render();};
+  $('bCheck').onclick=check;
+  $('zgo').onclick=zahlenZeige;
+  var zc=document.querySelectorAll('[data-z]');
+  for(i=0;i<zc.length;i++)(function(b){b.onclick=function(){$('zn').value=b.getAttribute('data-z');zahlenZeige();};})(zc[i]);
+  var enter=function(e){if(e.keyCode===13)go();};
+  $('ea').onkeydown=enter;$('eb').onkeydown=enter;
+  $('zn').onkeydown=function(e){if(e.keyCode===13)zahlenZeige();};
+  setMode('plus');
+})();
+</script>
+</body></html>
