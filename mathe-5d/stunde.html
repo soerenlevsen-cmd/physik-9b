@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<title>Mathe 5d · Stunde</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg1:#5a1220;--bg2:#2a0a10;--fg:#fff7f0;--mute:#e8c9c0;--acc:#ffb070;--line:#8a3a46}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(120% 100% at 50% 0%,var(--bg1),var(--bg2))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.snow{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow i{position:absolute;top:-6vmin;color:#fff;opacity:.55;font-style:normal;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(112vh) rotate(260deg)}}
+.garland{height:1.4vmin;min-height:7px;background:repeating-linear-gradient(90deg,#fff 0 1.4vmin,transparent 1.4vmin 2.8vmin,var(--acc) 2.8vmin 4.2vmin,transparent 4.2vmin 5.6vmin);opacity:.8;position:relative;z-index:1}
+.wrap{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;padding:2vmin 4vmin 1.6vmin}
+.top{display:flex;justify-content:space-between;align-items:baseline;color:var(--mute);font-size:clamp(14px,2.2vmin,26px);letter-spacing:.08em;text-transform:uppercase}
+#tag{text-transform:none;letter-spacing:0;color:var(--fg);font-weight:700;font-size:clamp(20px,4vmin,52px)}
+.main{flex:1;display:grid;grid-template-columns:1.1fr 1fr;gap:5vmin;align-items:center}
+@media (max-aspect-ratio:1/1){.main{grid-template-columns:1fr;gap:3vmin;align-content:center}}
+.timerbox{text-align:center}
+.phase{font-size:clamp(26px,6vmin,80px);font-weight:700;margin:0 0 1vmin}
+.time{font-variant-numeric:tabular-nums;font-weight:800;line-height:1;font-size:clamp(90px,26vmin,420px);letter-spacing:-.02em;text-shadow:0 .02em .06em rgba(0,0,0,.35)}
+.time.low{color:var(--acc)}
+.bar{height:1.6vmin;min-height:8px;background:var(--line);border-radius:99px;margin:3vmin auto 0;max-width:80%;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--acc);transform-origin:left;transition:transform .5s linear}
+.stimme{margin:2.4vmin auto 0;display:inline-flex;gap:2vmin;align-items:center;border:.35vmin solid var(--line);border-radius:3vmin;padding:1.2vmin 3vmin;font-size:clamp(20px,4.4vmin,56px);font-weight:700;cursor:pointer}
+.stimme .pt{letter-spacing:.3em;color:var(--acc)}
+.stimme small{font-weight:400;color:var(--mute);font-size:.55em}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:2.2vmin}
+.list li{display:flex;gap:2.2vmin;align-items:center;font-size:clamp(22px,4.8vmin,64px);font-weight:600;line-height:1.15}
+.list b{flex:none;width:1.5em;height:1.5em;border-radius:50%;border:.09em solid var(--acc);color:var(--acc);display:grid;place-items:center;font-size:.8em}
+.list small{display:block;font-weight:400;color:var(--mute);font-size:.55em;margin-top:.15em}
+.calm{font-size:clamp(26px,6vmin,80px);font-weight:700;line-height:1.25}
+.calm span{color:var(--acc)}
+#titel{text-align:center;color:var(--mute);font-size:clamp(13px,2vmin,22px);min-height:1.4em;padding-top:1vmin}
+.ctl{display:flex;flex-wrap:wrap;gap:1.2vmin;justify-content:center;align-items:center;padding-top:1.2vmin;opacity:.4;transition:opacity .2s}
+.ctl:hover,.ctl:focus-within{opacity:1}
+.ctl button{font:inherit;font-size:clamp(13px,2vmin,22px);background:rgba(0,0,0,.3);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:.7em 1.1em;cursor:pointer}
+.ctl button.on{border-color:var(--acc);color:var(--acc)}
+.ctl label{font-size:clamp(13px,2vmin,22px);color:var(--mute);display:flex;align-items:center;gap:.5em}
+.ctl input[type=range]{width:9vmin;min-width:80px}
+
+#feld{width:100%;max-height:62vh}
+#feld circle{transition:fill .3s, opacity .3s}
+.text{font-size:clamp(24px,5.4vmin,72px);font-weight:700;line-height:1.35}
+.text .k{color:var(--acc)}
+.text small{display:block;font-weight:400;color:var(--mute);font-size:.5em;margin-top:.4em}
+.pfctl{display:flex;flex-wrap:wrap;gap:1.2vmin;justify-content:center;align-items:center;padding-top:1.4vmin}
+.pfctl button,.pfctl .z{font:inherit;font-size:clamp(14px,2.2vmin,24px);background:rgba(0,0,0,.3);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:.7em 1.1em;cursor:pointer}
+.pfctl button.on{border-color:var(--acc);color:var(--acc)}
+.pfctl .z{display:flex;gap:.6em;align-items:center;cursor:default}
+.pfctl .z b{min-width:1.6em;text-align:center;font-size:1.3em}
+.pfctl .z button{padding:.2em .7em;font-size:1.2em}
+.nav{display:flex;gap:1.2vmin;justify-content:center;padding:1.2vmin 0 .4vmin}
+.nav button{font:inherit;font-size:clamp(15px,2.8vmin,34px);font-weight:700;background:rgba(0,0,0,.28);color:var(--mute);border:2px solid var(--line);border-radius:99px;padding:.45em 1.4em;cursor:pointer}
+.nav button.on{color:#2a0a10;background:var(--acc);border-color:var(--acc)}
+#mini{color:var(--acc);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:0;text-transform:none;font-size:clamp(18px,3.2vmin,40px)}
+.hide{display:none!important}
+#stimme,#bStimme{display:none!important}
+.wrap{min-height:100vh;padding-bottom:1vmin}
+.main{min-height:0;align-items:center;gap:4vmin;padding:0 2vmin}
+.timerbox{justify-self:center}
+.phase{font-size:clamp(22px,4.8vmin,64px);margin-bottom:.4vmin}
+.time{font-size:clamp(70px,23vmin,360px)}
+.bar{margin-top:2vmin}
+#inhalt{align-self:center;justify-self:center;max-width:100%}
+.list{gap:1.6vmin}
+.list li{font-size:clamp(20px,4.5vmin,58px)}
+.calm{font-size:clamp(22px,4.8vmin,64px);text-align:center}
+.ctl button,.ctl label{font-size:clamp(11px,1.7vmin,19px)!important}
+.ctl button{padding:.4em .75em!important;border-radius:8px}
+.ctl{gap:.8vmin;padding-top:.4vmin}
+#titel{padding-top:.4vmin;min-height:1.2em}
+#vPunkt,#vZehner{grid-template-columns:1fr!important;align-content:start;justify-items:center;text-align:center;gap:1.6vmin;padding-top:.6vmin}
+#feld,#zfeld{width:min(100%,92vw);max-height:34vh}
+#vPunkt .text,#vZehner .text{font-size:clamp(24px,5.6vmin,68px)}
+#vZehner .text small,#vPunkt .text small{margin-top:.25em;font-size:.6em}
+.pfctl{gap:.8vmin;padding-top:.4vmin}
+.pfctl button,.pfctl .z{font-size:clamp(11px,1.7vmin,19px)!important;padding:.4em .75em!important;border-radius:8px}
+.pfctl .z b{font-size:1.15em}
+.pfctl .z button{padding:.1em .55em!important;font-size:1.1em!important}
+.swt,.mk{border-collapse:collapse;margin:.4em 0;font-size:.8em}
+.swt th,.swt td,.mk th,.mk td{border:2px solid var(--line);padding:.05em .55em;text-align:center}
+.swt th{color:var(--mute);font-weight:700}
+.swt th.zz,.swt td.zz{color:#ff7a66}.swt th.ee,.swt td.ee{color:#c9a0ff}
+.swt td.lb{color:var(--mute);font-size:.6em;text-align:left;border:none}
+.mk td{font-size:.75em}
+.text .rot{color:#ff7a66}.text .vio{color:#c9a0ff}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<div class="garland"></div>
+<div class="wrap">
+  <div class="top"><span>Mathe 5d</span><span id="mini"></span><span id="tag"></span></div>
+  <div class="nav"><button data-m="ankommen">Ankommen</button><button data-m="punkt">Punktefeld</button><button data-m="zehner">Zehner und Einer</button><button data-m="arbeit">Arbeitszeit</button></div>
+  <div class="main" id="vTimer">
+    <div class="timerbox">
+      <p class="phase" id="phase"></p>
+      <div class="time" id="time">00:00</div>
+      <div class="bar"><i id="fill"></i></div>
+      <div class="stimme" id="stimme" title="Antippen zum Wechseln"></div>
+    </div>
+    <div id="inhalt"></div>
+  </div>
+  <div class="main hide" id="vPunkt">
+    <svg id="feld" viewBox="0 0 10 10" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="text" id="text"></div>
+  </div>
+  <div class="main hide" id="vZehner">
+    <svg id="zfeld" viewBox="0 0 10 10" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="text" id="ztext"></div>
+  </div>
+  <div id="titel"></div>
+  <div class="pfctl hide" id="zctl">
+    <div class="z">Reihen <button id="zam">−</button><b id="zan">2</b><button id="zap">+</button></div>
+    <div class="z">Zahl <button id="zbm">−</button><b id="zbn">12</b><button id="zbp">+</button></div>
+    <button id="zBack">◀ Zurück</button><span id="zchips" style="display:contents"></span><button id="zNext">Weiter ▶</button><button id="zp1">2 · 12</button><button id="zp2">4 · 24</button>
+  </div>
+  <div class="pfctl hide" id="pfctl">
+    <div class="z">Reihen <button id="rm">−</button><b id="rn">3</b><button id="rp">+</button></div>
+    <div class="z">Punkte pro Reihe <button id="cm">−</button><b id="cn">5</b><button id="cp">+</button></div>
+    <button id="bAnim">Reihe für Reihe</button><button id="bAlle">Alle zeigen</button><button id="bDreh">Drehen</button><button id="bZerl">Zerlegen</button>
+    <div class="z" id="zz" style="display:none">Schnitt nach <button id="sm">−</button><b id="sn">2</b><button id="sp">+</button> Reihen</div>
+  </div>
+  <div class="ctl" id="ctl">
+    <button class="tm" id="bStart">Start</button>
+    <button class="tm" id="bReset">Zurück</button>
+    <button class="tm" id="bM5">− 5</button>
+    <button class="tm" id="bMinus">− 1</button>
+    <button class="tm" id="bPlus">+ 1</button>
+    <button class="tm" id="bP5">+ 5</button>
+    <span class="tm" id="phasenknoepfe" style="display:contents"></span>
+    <button class="tm" id="bStimme">Stimme</button>
+    <button id="bMusic">Musik wählen</button>
+    <button id="bWahl">Dateien</button>
+    <button id="bWeiter">Nächstes Lied</button>
+    <input id="datei" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple hidden>
+    <label>Laut <input id="vol" type="range" min="0" max="100" value="70"></label>
+    <button id="bFull">Vollbild</button>
+  </div>
+</div>
+
+<script>
+var PHASEN = [{"titel": "Ankommen", "min": 3, "stimme": 1, "html": "<ul class=\"list\"><li><b>1</b><div>Handy weglegen<small>Ausgeschaltet in die Tasche</small></div></li><li><b>2</b><div>Mathe-Mappe holen<small>Heute brauchst du nur die Mappe</small></div></li><li><b>3</b><div>Deutschsachen in den Rucksack packen</div></li><li><b>4</b><div>Startbogen starten<small>Name oben drauf</small></div></li></ul>"}, {"titel": "Startbogen", "min": 8, "stimme": 0, "html": "<div class=\"calm\"><span>Allein.<br>Leise.</span><br>So weit du kommst.</div>"}];
+var AUTO_WEITER = true;
+
+var $ = function (id) { return document.getElementById(id); };
+// Schnee
+(function () { var h = ''; for (var k = 0; k < 28; k++) { var l = Math.random() * 100, d = 9 + Math.random() * 12, de = -Math.random() * 20, s = 1.2 + Math.random() * 2.2;
+  h += '<i style="left:' + l + 'vw;animation-duration:' + d + 's;animation-delay:' + de + 's;font-size:' + s + 'vmin">' + (k % 3 ? '❄' : '✦') + '</i>'; } $('snow').innerHTML = h; })();
+function pad2(n) { n = String(n); return n.length < 2 ? '0' + n : n; }
+var phase = 0, restMs = 0, totalMs = 0, endAt = 0, laeuft = false, tick = null;
+function setPhase(i) { phase = i; if (typeof PHASEN[i].stimme === 'number') { stimme = PHASEN[i].stimme; zeigeStimme(); } totalMs = PHASEN[i].min * 60000; restMs = totalMs; laeuft = false; endAt = 0; render(true); }
+function render(full) {
+  $('phase').textContent = PHASEN[phase].titel;
+  $('tag').textContent = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  $('bStart').textContent = laeuft ? 'Pause' : 'Start';
+  var s = Math.max(0, Math.ceil(restMs / 1000));
+  $('time').textContent = pad2(Math.floor(s / 60)) + ':' + pad2(s % 60);
+  $('time').className = 'time' + (s <= 60 && s > 0 && laeuft ? ' low' : '');
+  $('fill').style.transform = 'scaleX(' + (totalMs ? restMs / totalMs : 0) + ')';
+  if (full) { $('inhalt').innerHTML = PHASEN[phase].html; var ks = document.querySelectorAll('.pk'); for (var i = 0; i < ks.length; i++) ks[i].className = 'pk' + (i === phase ? ' on' : ''); }
+}
+function buildPK() { var h = ''; PHASEN.forEach(function (p, i) { h += '<button class="pk" data-i="' + i + '">' + p.titel + '</button>'; }); $('phasenknoepfe').innerHTML = h;
+  Array.prototype.forEach.call(document.querySelectorAll('.pk'), function (b) { b.onclick = function () { pause(); setPhase(+b.getAttribute('data-i')); }; }); }
+function loop() { if (!laeuft) return; restMs = Math.max(0, endAt - Date.now()); render(false);
+  if (restMs <= 0) { laeuft = false; clearInterval(tick); gong(); render(false);
+    if (AUTO_WEITER && phase < PHASEN.length - 1) setTimeout(function () { setPhase(phase + 1); start(); }, 1500); } }
+function start() { if (restMs <= 0) restMs = totalMs; endAt = Date.now() + restMs; laeuft = true; clearInterval(tick); tick = setInterval(loop, 250); render(false); }
+function pause() { laeuft = false; clearInterval(tick); render(false); }
+function adjust(d) { restMs = Math.max(0, restMs + d); if (restMs > totalMs) totalMs = restMs; if (laeuft) endAt = Date.now() + restMs; render(false); }
+$('bStart').onclick = function () { ensureAudio(); laeuft ? pause() : start(); };
+$('bReset').onclick = function () { setPhase(phase); };
+$('bPlus').onclick = function () { adjust(60000); }; $('bMinus').onclick = function () { adjust(-60000); };
+$('bP5').onclick = function () { adjust(300000); }; $('bM5').onclick = function () { adjust(-300000); };
+$('bFull').onclick = function () { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} };
+document.addEventListener('keydown', function (e) { if (e.code === 'Space') { e.preventDefault(); laeuft ? pause() : start(); }
+  if (e.key === 'ArrowRight') { pause(); setPhase((phase + 1) % PHASEN.length); } if (e.key === 'ArrowUp') adjust(60000); if (e.key === 'ArrowDown') adjust(-60000); });
+// Gong
+var ac = null, master = null;
+function ensureAudio() { if (!ac) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return false; ac = new C(); master = ac.createGain(); master.gain.value = 0.7; master.connect(ac.destination); } if (ac.state === 'suspended') ac.resume(); return true; }
+function bell(f, t, d, g) { [[1, 1], [2.01, .35], [3.98, .15]].forEach(function (p) { var o = ac.createOscillator(), gg = ac.createGain(); o.type = 'sine'; o.frequency.value = f * p[0];
+  gg.gain.setValueAtTime(0.0001, t); gg.gain.exponentialRampToValueAtTime(g * p[1], t + 0.01); gg.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(gg); gg.connect(master); o.start(t); o.stop(t + d + 0.05); }); }
+function gong() { if (!ensureAudio()) return; var t = ac.currentTime + 0.05; bell(523.25, t, 2.4, .5); bell(392, t + .35, 2.4, .5); bell(659.25, t + .7, 3, .5); }
+// Musik aus eigenen Dateien
+var player = new Audio(), liste = [], pos = 0;
+function mischen(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function spiele(i) { if (!liste.length) return; pos = (i + liste.length) % liste.length; player.src = liste[pos].url; player.volume = $('vol').value / 100;
+  var p = player.play(); if (p && p.catch) p.catch(function () { $('titel').textContent = 'Zum Starten bitte auf „Musik“ tippen'; });
+  $('titel').textContent = '♪ ' + liste[pos].name; $('bMusic').textContent = 'Musik Pause'; $('bMusic').className = 'on'; }
+player.addEventListener('ended', function () { spiele(pos + 1); });
+$('bMusic').onclick = function () { if (!liste.length) { $('datei').click(); return; }
+  if (player.paused) { if (player.src) { player.play(); $('bMusic').textContent = 'Musik Pause'; $('bMusic').className = 'on'; } else spiele(0); } else { player.pause(); $('bMusic').textContent = 'Musik weiter'; $('bMusic').className = ''; } };
+$('bWahl').onclick = function () { $('datei').click(); }; $('bWeiter').onclick = function () { spiele(pos + 1); };
+$('datei').onchange = function () { var f = Array.prototype.slice.call(this.files || []); if (!f.length) return;
+  liste = mischen(f.map(function (x) { return { name: x.name.replace(/\.[^.]+$/, ''), url: URL.createObjectURL(x) }; })); spiele(0); };
+$('vol').oninput = function () { player.volume = this.value / 100; };
+
+var STIMMEN = [['Still', 'Nicht sprechen', 1], ['Flüstern', 'Nur mit dem Partner, ganz leise', 2], ['Leise sprechen', 'Partnerarbeit, Zimmerlautstärke', 3]];
+var stimme = 0;
+function zeigeStimme() { var x = STIMMEN[stimme], d = ''; for (var i = 1; i <= 3; i++) d += i <= x[2] ? '●' : '○';
+  $('stimme').innerHTML = '<span class="pt">' + d + '</span><span>' + x[0] + '<br><small>' + x[1] + '</small></span>'; }
+function naechsteStimme() { stimme = (stimme + 1) % STIMMEN.length; zeigeStimme(); }
+$('stimme').onclick = naechsteStimme; $('bStimme').onclick = naechsteStimme;
+document.addEventListener('keydown', function (e) { if (e.key === 's' || e.key === 'S') naechsteStimme(); });
+buildPK(); setPhase(0);
+
+(function(){
+var R = 3, C = 5, shown = 3, zerl = false, cut = 2, pfTimer = null;
+
+function malWort(r, c) { return r + ' mal die ' + c; }
+function draw() {
+  var cs = 1, w = C * cs, h = R * cs, svg = $('feld'); svg.setAttribute('viewBox', '-0.2 -0.2 ' + (w + 0.4) + ' ' + (h + 0.4));
+  var s = '';
+  for (var i = 0; i < R; i++) for (var j = 0; j < C; j++) {
+    var on = i < shown, col = '#ffffff';
+    if (on) col = (zerl && i >= cut) ? '#ffffff' : '#ff9a4d';
+    if (zerl && on && i < cut) col = '#ff9a4d';
+    var op = on ? 1 : 0.12;
+    s += '<circle cx="' + (j + 0.5) + '" cy="' + (i + 0.5) + '" r="0.36" fill="' + col + '" opacity="' + op + '"/>';
+  }
+  if (zerl && shown >= R && cut > 0 && cut < R) s += '<line x1="-0.1" x2="' + (C + 0.1) + '" y1="' + cut + '" y2="' + cut + '" stroke="#fff7f0" stroke-width="0.07" stroke-dasharray="0.25 0.18"/>';
+  svg.innerHTML = s;
+  var t = '';
+  var summe = []; for (var k = 0; k < shown; k++) summe.push(C);
+  if (shown === 0) t = '<small>Tippe auf „Reihe für Reihe“</small>';
+  else {
+    t = '<span class="k">' + summe.join(' + ') + ' = ' + (shown * C) + '</span><br>';
+    if (shown >= R) t += R + ' · ' + C + ' = ' + (R * C) + '<small>„' + malWort(R, C) + '“: ' + R + ' Reihen mit je ' + C + ' Punkten</small>';
+    else t += '<small>' + shown + ' von ' + R + ' Reihen</small>';
+    if (zerl && shown >= R && cut > 0 && cut < R) {
+      t += '<br><span class="k">' + cut + ' · ' + C + ' + ' + (R - cut) + ' · ' + C + ' = ' + (cut * C) + ' + ' + ((R - cut) * C) + ' = ' + (R * C) + '</span>';
+    }
+  }
+  $('text').innerHTML = t; $('rn').textContent = R; $('cn').textContent = C; $('sn').textContent = cut;
+  $('zz').style.display = zerl ? 'flex' : 'none'; $('bZerl').className = zerl ? 'on' : '';
+}
+function stop() { if (pfTimer) { clearInterval(pfTimer); pfTimer = null; } }
+function reset(all) { stop(); shown = all ? R : 0; if (cut >= R) cut = Math.max(1, R - 1); draw(); }
+$('bAnim').onclick = function () { stop(); shown = 0; draw(); pfTimer = setInterval(function () { shown++; draw(); if (shown >= R) stop(); }, 1100); };
+$('bAlle').onclick = function () { reset(true); };
+$('bDreh').onclick = function () { stop(); var t = R; R = C; C = t; if (cut >= R) cut = R - 1; shown = R; draw(); };
+$('bZerl').onclick = function () { stop(); zerl = !zerl; shown = R; draw(); };
+$('rm').onclick = function () { if (R > 1) { R--; reset(true); } }; $('rp').onclick = function () { if (R < 10) { R++; reset(true); } };
+$('cm').onclick = function () { if (C > 1) { C--; reset(true); } }; $('cp').onclick = function () { if (C < 10) { C++; reset(true); } };
+$('sm').onclick = function () { if (cut > 1) { cut--; draw(); } }; $('sp').onclick = function () { if (cut < R - 1) { cut++; draw(); } };
+
+draw();
+
+})();
+
+(function () {
+var A = 2, B = 12, S = 0, ROT = '#ff7a66', VIO = '#c9a0ff';
+var NAMEN = ['1 Legen', '2 Stellenwerttafel', '3 Tauschen', '4 Malkreuz'];
+var $z = function (i) { return document.getElementById(i); };
+function px(j, z) { var x = j; if (j < 10 * z) x += Math.floor(j / 10) * 0.3; else x += (z > 0 ? (z - 1) * 0.3 + 0.7 : 0); return x + 0.5; }
+function sp(c, t) { return '<span class="' + c + '">' + t + '</span>'; }
+function swt(rows) {
+  return '<table class="swt"><tr><td class="lb"></td><th class="zz">Z</th><th class="ee">E</th></tr>' + rows.map(function (r) { return '<tr><td class="lb">' + r[0] + '</td><td class="zz">' + r[1] + '</td><td class="ee">' + r[2] + '</td></tr>'; }).join('') + '</table>';
+}
+function draw() {
+  var z = Math.floor(B / 10), e = B % 10, Zt = A * z, Et = A * e, t = Math.floor(Et / 10);
+  var W = px(B - 1, z) + 0.5, s = '';
+  $z('zfeld').setAttribute('viewBox', '-0.2 -0.2 ' + (W + 0.4) + ' ' + (A + 0.4));
+  for (var i = 0; i < A; i++) for (var j = 0; j < B; j++) {
+    var isE = j >= 10 * z, col = isE ? VIO : ROT, ring = '', r = 0.36;
+    if (S === 2 && isE && (i * e + (j - 10 * z)) < 10 * t) { col = ROT; ring = ' stroke="#fff7f0" stroke-width="0.09"'; r = 0.33; }
+    s += '<circle cx="' + px(j, z) + '" cy="' + (i + 0.5) + '" r="' + r + '" fill="' + col + '"' + ring + '/>';
+  }
+  if (S === 3 && z > 0 && e > 0) { var xc = (px(10 * z - 1, z) + 0.5 + px(10 * z, z) - 0.5) / 2; s += '<line x1="' + xc + '" x2="' + xc + '" y1="-0.1" y2="' + (A + 0.1) + '" stroke="#fff7f0" stroke-width="0.07" stroke-dasharray="0.25 0.18"/>'; }
+  $z('zfeld').innerHTML = s;
+  var h = '';
+  if (S === 0) h = '<span class="k">' + A + ' · ' + B + '</span><small>' + B + ' legen wir als ' + sp('rot', z + ' Zehner') + ' und ' + sp('vio', e + ' Einer') + '. Das machen wir ' + A + '-mal.</small>';
+  else if (S === 1) h = '<span class="k">' + A + ' · ' + B + '</span>' + swt([['Gelegt', Zt, Et]]) + '<small>' + sp('rot', A + ' · ' + z + ' Zehner = ' + Zt + ' Zehner') + '<br>' + sp('vio', A + ' · ' + e + ' Einer = ' + Et + ' Einer') + '</small>';
+  else if (S === 2) {
+    h = swt([['Gelegt', Zt, Et], ['Getauscht', Zt + t, Et - 10 * t]]);
+    h += t > 0 ? '<small>' + (10 * t) + ' Einer tauschen wir gegen ' + t + ' Zehner.</small>' : '<small>Hier ist nichts zu tauschen.</small>';
+    h += '<span class="k">' + (Zt + t) + ' Z und ' + (Et - 10 * t) + ' E = ' + (A * B) + '</span>';
+  } else {
+    var parts = []; if (z > 0) parts.push([10 * z, 'rot']); if (e > 0) parts.push([e, 'vio']);
+    h = '<span class="k">' + A + ' · ' + B + '</span><table class="mk"><tr>' + parts.map(function (q) { return '<td>' + sp(q[1], q[0]) + '</td>'; }).join('') + '</tr><tr>' + parts.map(function (q) { return '<td>' + sp(q[1], A + ' · ' + q[0] + ' = ' + (A * q[0])) + '</td>'; }).join('') + '</tr></table>';
+    h += '<span class="k">' + parts.map(function (q) { return A * q[0]; }).join(' + ') + ' = ' + (A * B) + '</span>';
+    h += '<small>' + (Et >= 10 ? 'Hier gibt es kein Tauschen. Erst beim Addieren wird aus ' + Et + ' Einern 1 Zehner.' : 'Zerlegen, Teile rechnen, addieren.') + '</small>';
+  }
+  $z('ztext').innerHTML = h; $z('zan').textContent = A; $z('zbn').textContent = B;
+  Array.prototype.forEach.call($z('zchips').children, function (b, k) { b.className = k === S ? 'on' : ''; });
+}
+NAMEN.forEach(function (n, k) { var b = document.createElement('button'); b.textContent = n; b.onclick = function () { S = k; draw(); }; $z('zchips').appendChild(b); });
+window.zGo = function (d) { S = Math.max(0, Math.min(NAMEN.length - 1, S + d)); draw(); };
+$z('zNext').onclick = function () { window.zGo(1); }; $z('zBack').onclick = function () { window.zGo(-1); };
+$z('zp1').onclick = function () { A = 2; B = 12; S = 0; draw(); }; $z('zp2').onclick = function () { A = 4; B = 24; S = 0; draw(); };
+$z('zam').onclick = function () { if (A > 2) { A--; draw(); } }; $z('zap').onclick = function () { if (A < 9) { A++; draw(); } };
+$z('zbm').onclick = function () { if (B > 11) { B--; draw(); } }; $z('zbp').onclick = function () { if (B < 59) { B++; draw(); } };
+draw();
+})();
+
+
+var MODES = {"ankommen": {"phasen": [{"titel": "Ankommen", "min": 3, "stimme": 1, "html": "<ul class=\"list\"><li><b>1</b><div>Handy weglegen<small>Ausgeschaltet in die Tasche</small></div></li><li><b>2</b><div>Mathe-Mappe holen<small>Heute brauchst du nur die Mappe</small></div></li><li><b>3</b><div>Deutschsachen in den Rucksack packen</div></li><li><b>4</b><div>Startbogen starten<small>Name oben drauf</small></div></li></ul>"}, {"titel": "Startbogen", "min": 8, "stimme": 0, "html": "<div class=\"calm\"><span>Allein.<br>Leise.</span><br>So weit du kommst.</div>"}], "auto": true}, "arbeit": {"phasen": [{"titel": "Arbeitszeit: Übungsarbeit", "min": 40, "stimme": 0, "html": "<ul class=\"list\"><li><b>1</b><div>Bearbeite die Übungsarbeit<small>Schreibe auf das Blatt</small></div></li><li><b>2</b><div>Seite voll? Geh zur Lösungs-Haltestelle<small>Bevor du umblätterst</small></div></li><li><b>3</b><div>Vergleiche deine Lösungen<small>Trage deinen Namen ein</small></div></li><li><b>4</b><div>Verbessere mit einem anderen Stift</div></li></ul><p style=\"font-size:clamp(14px,2.7vmin,34px);color:var(--mute);margin:2vmin 0 0\">Nicht weiter? Frage erst deine Partnerin oder deinen Partner, dann die Lehrkraft.</p>"}], "auto": false}};
+var mode = 'ankommen', timerMode = 'ankommen';
+var _render = render;
+render = function (full) { _render(full); var s = Math.max(0, Math.ceil(restMs / 1000)); $('mini').textContent = ((mode === 'punkt' || mode === 'zehner') && (laeuft || restMs < totalMs)) ? '⏱ ' + pad2(Math.floor(s / 60)) + ':' + pad2(s % 60) : ''; };
+function setMode(m) {
+  mode = m;
+  Array.prototype.forEach.call(document.querySelectorAll('.nav button'), function (b) { b.className = b.getAttribute('data-m') === m ? 'on' : ''; });
+  var p = m === 'punkt', zz = m === 'zehner', pz = p || zz;
+  $('vTimer').className = 'main' + (pz ? ' hide' : ''); $('vPunkt').className = 'main' + (p ? '' : ' hide'); $('vZehner').className = 'main' + (zz ? '' : ' hide'); $('pfctl').className = 'pfctl' + (p ? '' : ' hide'); $('zctl').className = 'pfctl' + (zz ? '' : ' hide');
+  $('titel').style.display = pz ? 'none' : '';
+  Array.prototype.forEach.call(document.querySelectorAll('.tm'), function (e) { e.style.display = pz ? 'none' : (e.id === 'phasenknoepfe' ? 'contents' : ''); });
+  if (!pz && timerMode !== m) { pause(); PHASEN = MODES[m].phasen; AUTO_WEITER = MODES[m].auto; timerMode = m; buildPK(); setPhase(0); } else render(true);
+}
+Array.prototype.forEach.call(document.querySelectorAll('.nav button'), function (b) { b.onclick = function () { setMode(b.getAttribute('data-m')); }; });
+document.addEventListener('keydown', function (e) {
+  if (e.key === '1') setMode('ankommen'); else if (e.key === '2') setMode('punkt'); else if (e.key === '3') setMode('zehner'); else if (e.key === '4') setMode('arbeit');
+  else if (mode === 'zehner' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { window.zGo(e.key === 'ArrowRight' ? 1 : -1); e.stopImmediatePropagation(); }
+  else if ((mode === 'punkt' || mode === 'zehner') && [' ', 'Spacebar', 'ArrowRight', 'ArrowUp', 'ArrowDown', 's', 'S'].indexOf(e.key) >= 0 && e.code !== 'Enter') { e.stopImmediatePropagation(); }
+}, true);
+setMode('ankommen');
+</script>
+</body>
+</html>
