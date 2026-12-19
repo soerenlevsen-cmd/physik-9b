@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panda-Stadt Lernweg</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#faf7f2;color:#222;font-family:-apple-system,Helvetica,Arial,sans-serif}
+body{padding:8px 10px 40px;max-width:1100px;margin:0 auto}
+.tabs{display:-webkit-box;display:-webkit-flex;display:flex;margin-bottom:8px}
+.tab{-webkit-flex:1;flex:1;padding:12px 4px;font-size:18px;border:2px solid #d8cfc2;background:#fff;color:#222;margin-right:6px;border-radius:12px;text-align:center}
+.tab.on{background:#E8742A;border-color:#E8742A;color:#fff;font-weight:bold}
+.tab:last-child{margin-right:0}
+.view{display:none}.view.on{display:block}
+.btn{font-size:20px;padding:14px 18px;border-radius:12px;border:2px solid #d8cfc2;background:#fff;color:#222;margin:4px 6px 4px 0}
+.btn.pri{background:#E8742A;border-color:#E8742A;color:#fff;font-weight:bold}
+.btn.on{background:#E8742A;border-color:#E8742A;color:#fff;font-weight:bold}
+h2{font-size:21px;margin:8px 0}
+.hint{font-size:17px;color:#444;margin:4px 0 10px}
+.msg{font-size:17px;color:#a1360c;min-height:22px}
+/* Titel */
+.hero{position:relative;border-radius:16px;overflow:hidden;border:2px solid #e6dfd3}
+.hero img{display:block;width:100%;height:auto}
+.hero .ov{position:absolute;left:0;right:0;top:3%;text-align:center}
+.hero .tt{display:inline-block;background:rgba(255,255,255,.88);border-radius:18px;padding:10px 26px;border:3px solid #E8742A}
+.hero .t1{font-size:44px;font-weight:bold;color:#222;line-height:1.1}
+.hero .t2{font-size:22px;color:#444;margin-top:4px}
+.hero .bt{position:absolute;left:0;right:0;bottom:4%;text-align:center}
+.hero .bt .btn{font-size:24px;padding:16px 24px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+/* Karte */
+.map{position:relative;border-radius:14px;overflow:hidden;border:2px solid #e6dfd3;background:#fff}
+.map svg{display:block;width:100%;height:auto}
+.sel{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:6px 0}
+.sel .btn{font-size:17px;padding:10px 12px;margin:3px 6px 3px 0}
+.bar{height:22px;background:#eee5d8;border-radius:11px;overflow:hidden;border:1px solid #d8cfc2}
+.bar i{display:block;height:100%;background:#E8742A}
+.cards{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:6px 0}
+.card{background:#fff;border:2px solid #e6dfd3;border-radius:12px;padding:10px 14px;margin:0 8px 8px 0;font-size:17px}
+.card b{display:block;font-size:26px}
+/* Eingabe */
+.grid{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.num{width:15.5%;margin:0 1.1% 10px 0;padding:18px 0;font-size:26px;font-weight:bold;border-radius:14px;border:2px solid #d8cfc2;background:#fff;color:#222;text-align:center}
+.grp{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:8px;background:#fff;border:2px solid #e6dfd3;border-radius:14px;padding:8px}
+.grp img{width:150px;height:100px;object-fit:cover;border-radius:10px;margin-right:10px;-webkit-flex:none;flex:none}
+.grp .bs{-webkit-flex:1;flex:1;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.st{min-width:150px;margin:3px 8px 3px 0;padding:12px 10px;font-size:19px;border-radius:12px;border:2px solid #d8cfc2;background:#fff;color:#222;text-align:center;line-height:1.2}
+.st small{display:block;font-size:15px;color:#555}
+.st.k{background:#ece8e2}.st.ziel{background:#fbe3ec}
+.big{font-size:34px;font-weight:bold;text-align:center;margin:20px 0 8px}
+.mode{margin:4px 0 8px}
+textarea{width:100%;font-size:15px;height:80px;border-radius:10px;border:2px solid #d8cfc2;padding:8px}
+input[type=number],input[type=password]{font-size:20px;width:90px;padding:10px;border-radius:10px;border:2px solid #d8cfc2}
+table{border-collapse:collapse;width:100%;font-size:17px}
+td,th{border-bottom:1px solid #e6dfd3;padding:6px 8px;text-align:left}
+@media (max-width:700px){.grp img{width:90px;height:60px}.st{min-width:110px;font-size:16px}.hero .t1{font-size:28px}.hero .t2{font-size:15px}.hero .bt .btn{font-size:17px;padding:10px 12px}}
+</style>
+</head>
+<body>
+<div class="tabs" id="tabs">
+ <button class="tab on" id="t-titel" type="button">Titel</button>
+ <button class="tab" id="t-karte" type="button">Karte</button>
+ <button class="tab" id="t-eingabe" type="button">Ich bin hier</button>
+ <button class="tab" id="t-lehr" type="button">Lehrkraft</button>
+</div>
+
+<div class="view on" id="v-titel">
+ <div class="hero">
+  <img src="lernweg-bilder/titel.jpg" alt="Tor zur Panda-Stadt">
+  <div class="ov"><div class="tt"><div class="t1">Panda-Stadt</div><div class="t2">Unser Lernweg: Geometrische Figuren</div></div></div>
+  <div class="bt">
+   <button class="btn pri" id="h-an" type="button">Ankommen</button>
+   <button class="btn pri" id="h-en" type="button">Stundenende</button>
+   <button class="btn" id="h-ka" type="button">Karte ansehen</button>
+  </div>
+ </div>
+</div>
+
+<div class="view" id="v-karte">
+ <div class="mode">
+  <button class="btn on" id="b-jetzt" type="button">Jetzt</button>
+  <button class="btn" id="b-anfang" type="button">Stundenbeginn</button>
+ </div>
+ <div class="cards" id="cards"></div>
+ <div class="sel" id="sel"></div>
+ <div class="map"><svg id="kmap" viewBox="0 0 1536 1024" role="img" aria-label="Lernweg-Karte"></svg></div>
+ <h2>Gesamter Weg</h2>
+ <div class="map"><svg id="uebers" viewBox="0 0 1536 380" role="img" aria-label="Gesamter Weg"></svg></div>
+</div>
+
+<div class="view" id="v-eingabe">
+ <div class="mode">
+  <button class="btn on" id="m-an" type="button">Ich komme an</button>
+  <button class="btn" id="m-en" type="button">Stundenende</button>
+ </div>
+ <div id="e1">
+  <h2 id="e1h">1. Tippe deine Nummer</h2>
+  <div class="grid" id="numgrid"></div>
+ </div>
+ <div id="e2" style="display:none">
+  <h2>2. Wo bist du jetzt? <span id="enr"></span></h2>
+  <div id="stgrid"></div>
+  <button class="btn" id="e-zurueck" type="button">Andere Nummer</button>
+ </div>
+ <div id="e3" style="display:none">
+  <div class="big" id="edanke"></div>
+  <div class="bar" style="max-width:700px;margin:0 auto"><i id="ebar" style="width:0"></i></div>
+  <div class="hint" id="etext" style="text-align:center;font-size:22px;margin-top:10px"></div>
+ </div>
+</div>
+
+<div class="view" id="v-lehr">
+ <div id="lock">
+  <p class="hint">Nur für die Lehrkraft. Gib den Code ein.</p>
+  <input type="password" id="pin" inputmode="numeric" autocomplete="off">
+  <button class="btn pri" id="pin-ok" type="button">Öffnen</button>
+  <div class="msg" id="pinmsg"></div>
+ </div>
+ <div id="lehrbox" style="display:none">
+  <div>
+   <span class="hint">Anzahl Kinder</span>
+   <button class="btn" id="n-minus" type="button">&minus;</button>
+   <b id="nval" style="font-size:22px"></b>
+   <button class="btn" id="n-plus" type="button">+</button>
+  </div>
+  <div>
+   <button class="btn pri" id="b-neu" type="button">Neue Stunde beginnen</button>
+   <button class="btn" id="b-demo" type="button">Beispieldaten</button>
+   <button class="btn" id="b-reset" type="button">Alles zurücksetzen</button>
+  </div>
+  <p class="hint">"Neue Stunde beginnen" übernimmt den Stand als Stundenbeginn. Wer beim Ankommen tippt, setzt seinen Stundenbeginn selbst.</p>
+  <div class="msg" id="lmsg"></div>
+  <h2>Stand zusammenführen</h2>
+  <p class="hint">Mehrere iPads: Code vom Kinder-iPad kopieren und hier einfügen. Der neuere Eintrag je Kind gilt.</p>
+  <textarea id="code" spellcheck="false"></textarea>
+  <div>
+   <button class="btn" id="b-export" type="button">Code erzeugen</button>
+   <button class="btn pri" id="b-import" type="button">Code übernehmen</button>
+  </div>
+  <h2>Übersicht</h2>
+  <table id="tab"></table>
+ </div>
+</div>
+
+<script>
+(function(){
+var KEY='lernweg_panda_v1', PIN='2026', NS='http://www.w3.org/2000/svg', XL='http://www.w3.org/1999/xlink';
+var SC=[
+ {n:'Dorfplatz',img:'lernweg-bilder/szene1.jpg'},
+ {n:'Bambusfelder',img:'lernweg-bilder/szene2.jpg'},
+ {n:'Marktplatz',img:'lernweg-bilder/szene3.jpg'},
+ {n:'Bergspitze',img:'lernweg-bilder/szene4.jpg'}
+];
+var POS=[
+ {t:'Start',n:'Tor',k:'start',s:0,x:430,y:860},
+ {t:'1',n:'Grundbegriffe',k:'st',s:0,x:660,y:690},
+ {t:'2',n:'Werkzeug',k:'st',s:0,x:930,y:560},
+ {t:'K1',n:'Check 1',k:'k',s:0,x:1150,y:700},
+ {t:'3',n:'Parallel',k:'st',s:1,x:420,y:560},
+ {t:'4',n:'Koordinaten',k:'st',s:1,x:760,y:700},
+ {t:'K2',n:'Check 2',k:'k',s:1,x:1100,y:540},
+ {t:'5',n:'Vierecke',k:'st',s:2,x:430,y:690},
+ {t:'6',n:'Symmetrie',k:'st',s:2,x:740,y:480},
+ {t:'7',n:'Verschieben',k:'st',s:2,x:1090,y:700},
+ {t:'8',n:'Körper',k:'st',s:3,x:430,y:700},
+ {t:'K3',n:'Check 3',k:'k',s:3,x:760,y:520},
+ {t:'Ziel',n:'Gipfel',k:'ziel',s:3,x:1120,y:660}
+];
+var LAST=POS.length-1;
+var COLS=['#E8742A','#D9467F','#7B4FB5','#C93030','#8A5A3C','#6B6B6B','#222222','#8E2347','#E39A74'];
+var S=load();
+function load(){
+ var o=null;try{o=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+ if(!o||typeof o!=='object')o={n:26,e:{},a:{}};
+ if(!o.e)o.e={};if(!o.a)o.a={};if(!o.n)o.n=26;return o;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function el(n,a,p){var e=document.createElementNS(NS,n),k;for(k in a){e.setAttribute(k,a[k]);}if(p)p.appendChild(e);return e;}
+function txt(p,x,y,s,size,fill,w){var t=el('text',{x:x,y:y,'text-anchor':'middle','font-size':size,fill:fill||'#222','font-weight':w||'normal','font-family':'Helvetica,Arial,sans-serif'},p);t.textContent=s;return t;}
+function img(p,href,w,h){var i=el('image',{x:0,y:0,width:w,height:h,preserveAspectRatio:'xMidYMid slice'},p);i.setAttributeNS(XL,'href',href);return i;}
+function nameOf(p){return POS[p].k==='st'?'Station '+POS[p].t+' '+POS[p].n:(POS[p].k==='k'?POS[p].n:(POS[p].t==='Start'?'Start am Tor':'Ziel: Gipfel'));}
+
+function smooth(pts){
+ if(pts.length<2)return '';
+ var d='M'+pts[0].x+' '+pts[0].y,i;
+ for(i=1;i<pts.length;i++){
+  var a=pts[i-1],b=pts[i],mx=(a.x+b.x)/2;
+  d+=' C'+mx+' '+a.y+' '+mx+' '+b.y+' '+b.x+' '+b.y;
+ }
+ return d;
+}
+function token(p,cx,cy,nr,r){
+ var col=COLS[(nr-1)%9];
+ el('circle',{cx:cx-r*0.62,cy:cy-r*0.95,r:r*0.34,fill:'#222'},p);
+ el('circle',{cx:cx+r*0.62,cy:cy-r*0.95,r:r*0.34,fill:'#222'},p);
+ el('circle',{cx:cx,cy:cy,r:r,fill:'#fff',stroke:col,'stroke-width':r*0.28},p);
+ txt(p,cx,cy+r*0.38,String(nr),r*1.05,'#222','bold');
+}
+var modus='jetzt',sec=0;
+function data(){return modus==='jetzt'?S.e:S.a;}
+function pOf(nr){var d=data()[nr];return d?d.p:0;}
+function adv(nr){return modus==='jetzt'&&S.a[nr]&&S.e[nr]&&S.e[nr].p>S.a[nr].p;}
+function counts(){
+ var c=[],j,n;for(j=0;j<POS.length;j++)c.push(0);
+ for(n=1;n<=S.n;n++)c[pOf(n)]++;
+ return c;
+}
+function drawScene(){
+ var svg=$('kmap'),j;
+ while(svg.firstChild)svg.removeChild(svg.firstChild);
+ img(svg,SC[sec].img,1536,1024);
+ var pts=[];
+ for(j=0;j<POS.length;j++)if(POS[j].s===sec)pts.push(POS[j]);
+ var d=smooth(pts);
+ el('path',{d:d,fill:'none',stroke:'#ffffff','stroke-width':26,'stroke-linecap':'round','stroke-linejoin':'round',opacity:0.95},svg);
+ el('path',{d:d,fill:'none',stroke:'#E8742A','stroke-width':11,'stroke-dasharray':'3 22','stroke-linecap':'round'},svg);
+ var byPos={},n;
+ for(n=1;n<=S.n;n++){var pp=pOf(n);if(!byPos[pp])byPos[pp]=[];byPos[pp].push(n);}
+ for(j=0;j<pts.length;j++){
+  var p=pts[j],gi=0,q;
+  for(q=0;q<POS.length;q++)if(POS[q]===p)gi=q;
+  var g=el('g',{},svg);
+  if(p.k==='st'){el('circle',{cx:p.x,cy:p.y,r:46,fill:'#F5C4B3',stroke:'#fff','stroke-width':8},g);el('circle',{cx:p.x,cy:p.y,r:46,fill:'none',stroke:'#993C1D','stroke-width':3},g);txt(g,p.x,p.y+16,p.t,46,'#712B13','bold');}
+  else if(p.k==='k'){el('rect',{x:p.x-46,y:p.y-46,width:92,height:92,rx:14,fill:'#D1D1D1',stroke:'#fff','stroke-width':8},g);el('rect',{x:p.x-46,y:p.y-46,width:92,height:92,rx:14,fill:'none',stroke:'#444','stroke-width':3},g);txt(g,p.x,p.y+14,p.t,40,'#2C2C2C','bold');}
+  else if(p.k==='start'){el('rect',{x:p.x-60,y:p.y-38,width:120,height:76,rx:16,fill:'#EFEFEF',stroke:'#fff','stroke-width':8},g);el('rect',{x:p.x-60,y:p.y-38,width:120,height:76,rx:16,fill:'none',stroke:'#444','stroke-width':3},g);txt(g,p.x,p.y+13,'Start',38,'#2C2C2C','bold');}
+  else{el('rect',{x:p.x-66,y:p.y-42,width:132,height:84,rx:16,fill:'#F4C0D1',stroke:'#fff','stroke-width':8},g);el('rect',{x:p.x-66,y:p.y-42,width:132,height:84,rx:16,fill:'none',stroke:'#993556','stroke-width':3},g);txt(g,p.x,p.y+14,'Ziel',40,'#4B1528','bold');}
+  var lab=p.n,w=lab.length*17+34;
+  if(lab&&p.k!=='start'){el('rect',{x:p.x-w/2,y:p.y+58,width:w,height:40,rx:10,fill:'#fff',stroke:'#cfc5b5','stroke-width':2},g);txt(g,p.x,p.y+87,lab,26,'#333');}
+  var list=byPos[gi]||[],k;
+  for(k=0;k<list.length;k++){
+   var col=k%6,row=Math.floor(k/6),perRow=Math.min(6,list.length-row*6);
+   var cx=p.x+(col-(perRow-1)/2)*54, cy=p.y-86-row*58;
+   token(svg,cx,cy,list[k],24);
+   if(adv(list[k]))el('circle',{cx:cx,cy:cy,r:31,fill:'none',stroke:'#fff','stroke-width':4,'stroke-dasharray':'6 4'},svg);
+  }
+ }
+ el('rect',{x:0,y:0,width:1536,height:70,fill:'rgba(0,0,0,0.35)'},svg);
+ txt(svg,768,50,'Abschnitt '+(sec+1)+': '+SC[sec].n,40,'#fff','bold');
+}
+function drawOverview(){
+ var svg=$('uebers'),j,n;
+ while(svg.firstChild)svg.removeChild(svg.firstChild);
+ el('rect',{x:0,y:0,width:1536,height:380,fill:'#faf7f2'},svg);
+ var x0=100,dx=111,y0=300,c=counts();
+ el('path',{d:'M'+x0+' '+y0+' L'+(x0+dx*LAST)+' '+y0,stroke:'#cfc5b5','stroke-width':8,'stroke-linecap':'round','stroke-dasharray':'2 16'},svg);
+ var secBand=[0,4,7,10,13],s;
+ for(s=0;s<4;s++){
+  var xa=(s===0?x0-50:x0+dx*(secBand[s]-0.5)),xb=(s===3?x0+dx*LAST+50:x0+dx*(secBand[s+1]-0.5));
+  el('rect',{x:xa+4,y:6,width:xb-xa-8,height:34,rx:8,fill:'#F5C4B3'},svg);
+  txt(svg,(xa+xb)/2,30,'Abschnitt '+(s+1),22,'#712B13','bold');
+ }
+ for(j=0;j<POS.length;j++){
+  var p=POS[j],x=x0+dx*j;
+  if(p.k==='k')el('rect',{x:x-24,y:y0-24,width:48,height:48,rx:8,fill:'#D1D1D1',stroke:'#444','stroke-width':2},svg);
+  else if(p.k==='st')el('circle',{cx:x,cy:y0,r:24,fill:'#F5C4B3',stroke:'#993C1D','stroke-width':2},svg);
+  else el('rect',{x:x-30,y:y0-22,width:60,height:44,rx:10,fill:p.k==='ziel'?'#F4C0D1':'#EFEFEF',stroke:'#444','stroke-width':2},svg);
+  txt(svg,x,y0+9,p.t==='Start'?'S':(p.t==='Ziel'?'Z':p.t),p.k==='k'?22:26,'#2C2C2C','bold');
+  txt(svg,x,y0+60,String(c[j]),24,'#E8742A','bold');
+ }
+ var byPos={};
+ for(n=1;n<=S.n;n++){var pp=pOf(n);if(!byPos[pp])byPos[pp]=[];byPos[pp].push(n);}
+ for(j=0;j<POS.length;j++){
+  var list=byPos[j]||[],k;
+  for(k=0;k<list.length;k++){
+   var col=k%4,row=Math.floor(k/4),cx=x0+dx*j+(col-1.5)*22,cy=y0-46-row*22;
+   el('circle',{cx:cx,cy:cy,r:9,fill:COLS[(list[k]-1)%9],stroke:adv(list[k])?'#000':'#fff','stroke-width':adv(list[k])?3:1.5},svg);
+  }
+ }
+}
+function drawCards(){
+ var n,sum=0,cnt=0,gain=0,hasA=false;
+ for(n=1;n<=S.n;n++){
+  if(S.e[n]){cnt++;}
+  sum+=S.e[n]?S.e[n].p:0;
+  if(S.a[n]){hasA=true;}
+  if(S.a[n]&&S.e[n]&&S.e[n].p>S.a[n].p)gain+=S.e[n].p-S.a[n].p;
+ }
+ var avg=S.n?sum/S.n:0,pct=Math.round(avg/LAST*100);
+ var h='<div class="card">Rückmeldungen<b>'+cnt+' von '+S.n+'</b></div>';
+ h+='<div class="card">Klasse: geschaffte Strecke<b>'+pct+' %</b></div>';
+ if(hasA)h+='<div class="card">Heute gemeinsam gelaufen<b>+'+gain+' Etappen</b></div>';
+ $('cards').innerHTML=h;
+}
+function drawSel(){
+ var c=counts(),h='',s,j,sc;
+ for(s=0;s<4;s++){
+  sc=0;for(j=0;j<POS.length;j++)if(POS[j].s===s)sc+=c[j];
+  h+='<button type="button" class="btn'+(s===sec?' on':'')+'" data-s="'+s+'">Abschnitt '+(s+1)+' '+SC[s].n+' ('+sc+')</button>';
+ }
+ $('sel').innerHTML=h;
+ var bs=$('sel').getElementsByTagName('button');
+ for(j=0;j<bs.length;j++)bs[j].onclick=function(){sec=parseInt(this.getAttribute('data-s'),10);drawAll();};
+}
+function drawAll(){drawCards();drawSel();drawScene();drawOverview();}
+function showView(id){
+ var v=['titel','karte','eingabe','lehr'],j;
+ for(j=0;j<v.length;j++){$('v-'+v[j]).className='view'+(v[j]===id?' on':'');$('t-'+v[j]).className='tab'+(v[j]===id?' on':'');}
+ if(id==='karte')drawAll();
+ if(id==='eingabe')resetEingabe();
+}
+$('t-titel').onclick=function(){showView('titel');};
+$('t-karte').onclick=function(){showView('karte');};
+$('t-eingabe').onclick=function(){showView('eingabe');};
+$('t-lehr').onclick=function(){showView('lehr');};
+$('h-ka').onclick=function(){showView('karte');};
+$('h-an').onclick=function(){emode='an';showView('eingabe');};
+$('h-en').onclick=function(){emode='en';showView('eingabe');};
+$('b-jetzt').onclick=function(){modus='jetzt';$('b-jetzt').className='btn on';$('b-anfang').className='btn';drawAll();};
+$('b-anfang').onclick=function(){modus='anfang';$('b-anfang').className='btn on';$('b-jetzt').className='btn';drawAll();};
+
+var emode='en',cur=0,tm=null;
+function setEmode(m){emode=m;$('m-an').className='btn'+(m==='an'?' on':'');$('m-en').className='btn'+(m==='en'?' on':'');}
+$('m-an').onclick=function(){setEmode('an');resetEingabe();};
+$('m-en').onclick=function(){setEmode('en');resetEingabe();};
+function resetEingabe(){
+ setEmode(emode);cur=0;if(tm){clearTimeout(tm);tm=null;}
+ $('e1').style.display='block';$('e2').style.display='none';$('e3').style.display='none';
+ $('e1h').textContent=(emode==='an'?'Ankommen: ':'Stundenende: ')+'Tippe deine Nummer';
+ var h='',n;
+ for(n=1;n<=S.n;n++)h+='<button type="button" class="num" data-n="'+n+'">'+n+'</button>';
+ $('numgrid').innerHTML=h;
+ var bs=$('numgrid').getElementsByTagName('button'),k;
+ for(k=0;k<bs.length;k++)bs[k].onclick=pickNum;
+}
+function pickNum(){
+ cur=parseInt(this.getAttribute('data-n'),10);
+ $('enr').textContent='(Nummer '+cur+')';
+ var h='',s,j;
+ for(s=0;s<4;s++){
+  h+='<div class="grp"><img src="'+SC[s].img+'" alt=""><div class="bs">';
+  for(j=0;j<POS.length;j++){
+   if(POS[j].s!==s)continue;
+   var p=POS[j],c='st'+(p.k==='k'?' k':'')+(p.k==='ziel'?' ziel':'');
+   var lab=p.k==='st'?'Station '+p.t:(p.k==='k'?p.n:(p.k==='start'?'Start':'Ziel'));
+   h+='<button type="button" class="'+c+'" data-p="'+j+'">'+lab+(p.k==='st'?'<small>'+p.n+'</small>':'')+'</button>';
+  }
+  h+='</div></div>';
+ }
+ $('stgrid').innerHTML=h;
+ var bs=$('stgrid').getElementsByTagName('button'),k;
+ for(k=0;k<bs.length;k++)bs[k].onclick=pickPos;
+ $('e1').style.display='none';$('e2').style.display='block';
+}
+function pickPos(){
+ var p=parseInt(this.getAttribute('data-p'),10),t=new Date().getTime();
+ S.e[cur]={p:p,t:t};
+ if(emode==='an')S.a[cur]={p:p,t:t};
+ save();
+ $('e2').style.display='none';$('e3').style.display='block';
+ $('edanke').innerHTML='Danke, Nummer '+cur+'!';
+ $('ebar').style.width=Math.round(p/LAST*100)+'%';
+ var t1='Du bist bei: '+nameOf(p)+'<br>Du hast '+p+' von '+LAST+' Etappen geschafft.';
+ if(emode==='en'&&S.a[cur]&&p>S.a[cur].p)t1+='<br><b>Heute: +'+(p-S.a[cur].p)+' Etappen</b>';
+ $('etext').innerHTML=t1;
+ tm=setTimeout(resetEingabe,3500);
+}
+$('e-zurueck').onclick=resetEingabe;
+
+$('pin-ok').onclick=function(){
+ if($('pin').value===PIN){$('lock').style.display='none';$('lehrbox').style.display='block';$('pin').value='';$('pinmsg').textContent='';renderLehr();}
+ else $('pinmsg').textContent='Falscher Code.';
+};
+function renderLehr(){
+ $('nval').textContent=S.n;
+ var h='<tr><th>Nr.</th><th>Jetzt</th><th>Heute</th></tr>',n;
+ for(n=1;n<=S.n;n++){
+  var d=S.e[n]&&S.a[n]?S.e[n].p-S.a[n].p:null;
+  h+='<tr><td>'+n+'</td><td>'+(S.e[n]?nameOf(S.e[n].p):'keine Rückmeldung')+'</td><td>'+(d===null?'':(d>0?'+'+d:'0'))+'</td></tr>';
+ }
+ $('tab').innerHTML=h;
+}
+$('n-minus').onclick=function(){if(S.n>1){S.n--;save();renderLehr();}};
+$('n-plus').onclick=function(){if(S.n<40){S.n++;save();renderLehr();}};
+$('b-neu').onclick=function(){var n,o={};for(n in S.e)o[n]={p:S.e[n].p,t:S.e[n].t};S.a=o;save();renderLehr();$('lmsg').textContent='Stundenbeginn festgehalten.';};
+$('b-demo').onclick=function(){
+ var a=[0,1,1,2,2,3,4,0,1,3,5,4,2,1,0,2,3,4,1,2,5,3,2,1,4,6],n;
+ S.a={};S.e={};
+ for(n=1;n<=S.n;n++){var p=a[(n-1)%a.length]+((n%7===0)?4:0);if(p>LAST)p=LAST;S.a[n]={p:p,t:1};var q=p+((n%3===0)?1:((n%5===0)?2:0));if(q>LAST)q=LAST;S.e[n]={p:q,t:2};}
+ save();renderLehr();$('lmsg').textContent='Beispieldaten gesetzt. Schau auf der Karte nach.';
+};
+$('b-reset').onclick=function(){if(window.confirm('Alle Rückmeldungen auf diesem iPad löschen?')){S.e={};S.a={};save();renderLehr();$('lmsg').textContent='Zurückgesetzt.';}};
+$('b-export').onclick=function(){
+ var n,parts=[];
+ for(n in S.e)parts.push(n+'.'+S.e[n].p+'.'+S.e[n].t+'.'+(S.a[n]?S.a[n].p:'x'));
+ $('code').value='v2|'+S.n+'|'+parts.join(';');
+ $('lmsg').textContent='Code erzeugt. Zum Kopieren markieren.';$('code').focus();$('code').select();
+};
+$('b-import').onclick=function(){
+ var s=$('code').value.replace(/^\s+|\s+$/g,''),a=s.split('|');
+ if(a.length<3||a[0]!=='v2'){$('lmsg').textContent='Code nicht erkannt.';return;}
+ var items=a[2]?a[2].split(';'):[],j,cnt=0;
+ for(j=0;j<items.length;j++){
+  var f=items[j].split('.');if(f.length!==4)continue;
+  var n=parseInt(f[0],10),p=parseInt(f[1],10),t=parseInt(f[2],10);
+  if(!(n>=1&&n<=40&&p>=0&&p<POS.length))continue;
+  if(!S.e[n]||S.e[n].t<t){S.e[n]={p:p,t:t};if(f[3]!=='x'){S.a[n]={p:parseInt(f[3],10),t:t};}cnt++;}
+ }
+ var nn=parseInt(a[1],10);if(nn>S.n&&nn<=40)S.n=nn;
+ save();renderLehr();$('lmsg').textContent=cnt+' Einträge übernommen.';
+};
+
+var q=window.location.search;
+if(q.indexOf('modus=ankommen')>-1){$('tabs').style.display='none';emode='an';showView('eingabe');}
+else if(q.indexOf('modus=ende')>-1){$('tabs').style.display='none';emode='en';showView('eingabe');}
+})();
+</script>
+</body>
+</html>
