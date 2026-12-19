@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lernweg Beispiel</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#faf7f2;color:#222;font-family:-apple-system,Helvetica,Arial,sans-serif}
+body{padding:10px 12px 40px}
+h1{font-size:22px;margin:4px 0 8px}
+h2{font-size:20px;margin:6px 0}
+.tabs{display:-webkit-box;display:-webkit-flex;display:flex;margin-bottom:10px}
+.tab{-webkit-flex:1;flex:1;padding:14px 6px;font-size:18px;border:2px solid #d8cfc2;background:#fff;color:#222;margin-right:6px;border-radius:12px;text-align:center}
+.tab.on{background:#E8742A;border-color:#E8742A;color:#fff;font-weight:bold}
+.tab:last-child{margin-right:0}
+.view{display:none}.view.on{display:block}
+.btn{font-size:20px;padding:14px 18px;border-radius:12px;border:2px solid #d8cfc2;background:#fff;color:#222;margin:4px 6px 4px 0}
+.btn.pri{background:#E8742A;border-color:#E8742A;color:#fff;font-weight:bold}
+.btn.sec{background:#fff}
+.grid{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.num{width:16.2%;margin:0 1.2% 10px 0;padding:18px 0;font-size:26px;font-weight:bold;border-radius:14px;border:2px solid #d8cfc2;background:#fff;color:#222;text-align:center}
+.st{width:32%;margin:0 1.3% 10px 0;padding:14px 6px;font-size:19px;border-radius:14px;border:2px solid #d8cfc2;background:#fff;color:#222;text-align:center;line-height:1.25}
+.st small{display:block;font-size:15px;color:#555;font-weight:normal}
+.st.k{background:#ece8e2}
+.st.ziel{background:#fbe3ec}
+.num.sel,.st.sel{background:#E8742A;border-color:#E8742A;color:#fff}
+.st.sel small{color:#fff}
+.big{font-size:34px;font-weight:bold;text-align:center;margin:40px 0}
+.hint{font-size:17px;color:#444;margin:4px 0 12px}
+#kmap{width:100%;height:auto;background:#fff;border:2px solid #e6dfd3;border-radius:14px}
+.row{margin:8px 0}
+.lab{font-size:17px;margin-right:8px}
+textarea{width:100%;font-size:15px;height:90px;border-radius:10px;border:2px solid #d8cfc2;padding:8px}
+input[type=number],input[type=password]{font-size:20px;width:90px;padding:10px;border-radius:10px;border:2px solid #d8cfc2}
+table{border-collapse:collapse;width:100%;font-size:17px}
+td,th{border-bottom:1px solid #e6dfd3;padding:6px 8px;text-align:left}
+.legend{font-size:16px;margin:6px 0}
+.msg{font-size:17px;color:#a1360c;min-height:22px}
+</style>
+</head>
+<body>
+<h1>Lernweg: Beispiel</h1>
+<div class="tabs" id="tabs">
+ <button class="tab on" id="t-karte" type="button">Karte</button>
+ <button class="tab" id="t-eingabe" type="button">Ich bin hier</button>
+ <button class="tab" id="t-lehr" type="button">Lehrkraft</button>
+</div>
+
+<div class="view on" id="v-karte">
+ <div class="row">
+  <button class="btn pri" id="b-jetzt" type="button">Jetzt</button>
+  <button class="btn sec" id="b-anfang" type="button">Stundenbeginn</button>
+ </div>
+ <svg id="kmap" viewBox="0 0 800 560" role="img" aria-label="Lernweg-Karte"></svg>
+ <div class="legend" id="kinfo"></div>
+</div>
+
+<div class="view" id="v-eingabe">
+ <div id="e1">
+  <h2>1. Tippe deine Nummer</h2>
+  <div class="grid" id="numgrid"></div>
+ </div>
+ <div id="e2" style="display:none">
+  <h2>2. Wo bist du jetzt? <span id="enr"></span></h2>
+  <div class="grid" id="stgrid"></div>
+  <div class="row">
+   <button class="btn sec" id="e-zurueck" type="button">Andere Nummer</button>
+  </div>
+ </div>
+ <div id="e3" style="display:none">
+  <div class="big" id="edanke"></div>
+ </div>
+</div>
+
+<div class="view" id="v-lehr">
+ <div id="lock">
+  <p class="hint">Nur für die Lehrkraft. Gib den Code ein.</p>
+  <input type="password" id="pin" inputmode="numeric" autocomplete="off">
+  <button class="btn pri" id="pin-ok" type="button">Öffnen</button>
+  <div class="msg" id="pinmsg"></div>
+ </div>
+ <div id="lehrbox" style="display:none">
+  <div class="row">
+   <span class="lab">Anzahl Kinder</span>
+   <button class="btn sec" id="n-minus" type="button">&minus;</button>
+   <span class="lab" id="nval" style="font-size:22px;font-weight:bold"></span>
+   <button class="btn sec" id="n-plus" type="button">+</button>
+  </div>
+  <div class="row">
+   <button class="btn pri" id="b-snap" type="button">Stundenbeginn festhalten</button>
+   <button class="btn sec" id="b-demo" type="button">Beispieldaten</button>
+   <button class="btn sec" id="b-reset" type="button">Alles zurücksetzen</button>
+  </div>
+  <div class="msg" id="lmsg"></div>
+  <h2>Stand zusammenführen</h2>
+  <p class="hint">Mehrere iPads? Kopiere den Code vom Kinder-iPad und füge ihn hier ein. Der neuere Eintrag je Kind gewinnt.</p>
+  <textarea id="code" spellcheck="false"></textarea>
+  <div class="row">
+   <button class="btn sec" id="b-export" type="button">Code für dieses iPad erzeugen</button>
+   <button class="btn pri" id="b-import" type="button">Code übernehmen</button>
+  </div>
+  <h2>Übersicht</h2>
+  <table id="tab"></table>
+ </div>
+</div>
+
+<script>
+(function(){
+var KEY='lernweg_v1_beispiel', PIN='2026', NS='http://www.w3.org/2000/svg';
+var POS=[
+ {t:'Start',n:'',k:'start'},
+ {t:'1',n:'Grundbegriffe',k:'st'},
+ {t:'2',n:'Werkzeug',k:'st'},
+ {t:'K1',n:'Check 1',k:'k'},
+ {t:'3',n:'Parallel',k:'st'},
+ {t:'4',n:'Koordinaten',k:'st'},
+ {t:'K2',n:'Check 2',k:'k'},
+ {t:'5',n:'Vierecke',k:'st'},
+ {t:'6',n:'Symmetrie',k:'st'},
+ {t:'7',n:'Verschieben',k:'st'},
+ {t:'8',n:'Körper',k:'st'},
+ {t:'K3',n:'Check 3',k:'k'},
+ {t:'Ziel',n:'',k:'ziel'}
+];
+var COLS=['#E8742A','#D9467F','#7B4FB5','#C93030','#8A5A3C','#6B6B6B','#222222','#8E2347','#E39A74'];
+var XY=[], i;
+(function(){
+ var rowsDef=[[0,1,2,3,4],[5,6,7,8,9],[10,11,12]],y=[120,310,500],r,c,idx;
+ for(r=0;r<3;r++){
+  for(c=0;c<rowsDef[r].length;c++){
+   idx=rowsDef[r][c];
+   var xs=(r===1)?(4-c):c;
+   XY[idx]={x:100+xs*150,y:y[r]};
+  }
+ }
+ XY[10]={x:100,y:500};XY[11]={x:250,y:500};XY[12]={x:400,y:500};
+})();
+var S=load();
+function load(){
+ var o=null;
+ try{o=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+ if(!o||typeof o!=='object'){o={n:26,e:{},a:{}};}
+ if(!o.e)o.e={};if(!o.a)o.a={};if(!o.n)o.n=26;
+ return o;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function el(n,a,p){var e=document.createElementNS(NS,n),k;for(k in a){e.setAttribute(k,a[k]);}if(p)p.appendChild(e);return e;}
+function txt(p,x,y,s,size,fill,w){var t=el('text',{x:x,y:y,'text-anchor':'middle','font-size':size,fill:fill||'#222','font-weight':w||'normal','font-family':'Helvetica,Arial,sans-serif'},p);t.textContent=s;return t;}
+
+var modus='jetzt';
+function drawMap(){
+ var svg=$('kmap'),j,a;
+ while(svg.firstChild)svg.removeChild(svg.firstChild);
+ var path='';
+ var order=[0,1,2,3,4,5,6,7,8,9,10,11,12];
+ for(j=0;j<order.length;j++){path+=(j?'L':'M')+XY[order[j]].x+' '+XY[order[j]].y+' ';}
+ el('path',{d:path,fill:'none',stroke:'#cfc5b5','stroke-width':6,'stroke-dasharray':'2 12','stroke-linecap':'round'},svg);
+ for(j=0;j<POS.length;j++){
+  var p=POS[j],q=XY[j],g=el('g',{},svg);
+  if(p.k==='st'){el('circle',{cx:q.x,cy:q.y,r:30,fill:'#F5C4B3',stroke:'#993C1D','stroke-width':2},g);txt(g,q.x,q.y+9,p.t,26,'#712B13','bold');}
+  else if(p.k==='k'){el('rect',{x:q.x-30,y:q.y-30,width:60,height:60,rx:8,fill:'#D1D1D1',stroke:'#5E5E5E','stroke-width':2},g);txt(g,q.x,q.y+8,p.t,22,'#2C2C2C','bold');}
+  else if(p.k==='start'){el('rect',{x:q.x-40,y:q.y-26,width:80,height:52,rx:10,fill:'#EFEFEF',stroke:'#5E5E5E','stroke-width':2},g);txt(g,q.x,q.y+7,p.t,22,'#2C2C2C','bold');}
+  else{el('rect',{x:q.x-44,y:q.y-30,width:88,height:60,rx:10,fill:'#F4C0D1',stroke:'#993556','stroke-width':2},g);txt(g,q.x,q.y+8,p.t,24,'#4B1528','bold');}
+  if(p.n){var lt=txt(g,q.x,q.y+56,p.n,17,'#444');if(j===4){lt.setAttribute('text-anchor','end');lt.setAttribute('x',q.x-14);}if(j===9){lt.setAttribute('text-anchor','start');lt.setAttribute('x',q.x+14);}}
+ }
+ var data=(modus==='jetzt')?S.e:S.a, byPos={}, n;
+ for(n=1;n<=S.n;n++){
+  var d=data[n]; var pp=d?d.p:0; if(!byPos[pp])byPos[pp]=[]; byPos[pp].push(n);
+ }
+ var moved=0, notyet=0;
+ for(var pos in byPos){
+  var list=byPos[pos],base=XY[pos],k;
+  for(k=0;k<list.length;k++){
+   var nr=list[k],col=k%5,row=Math.floor(k/5);
+   var cx=base.x-44+col*22, cy=base.y-46-row*24;
+   var hue=COLS[(nr-1)%9], shape=Math.floor((nr-1)/9)%3;
+   var adv=(modus==='jetzt')&&S.a[nr]&&S.e[nr]&&S.e[nr].p>S.a[nr].p;
+   var sw=adv?3.5:1, sc=adv?'#000':'#fff';
+   var fg=(hue==='#E39A74')?'#222':'#fff';
+   if(shape===0)el('circle',{cx:cx,cy:cy,r:11,fill:hue,stroke:sc,'stroke-width':sw},svg);
+   else if(shape===1)el('rect',{x:cx-10,y:cy-10,width:20,height:20,rx:3,fill:hue,stroke:sc,'stroke-width':sw},svg);
+   else el('polygon',{points:cx+','+(cy-13)+' '+(cx+13)+','+cy+' '+cx+','+(cy+13)+' '+(cx-13)+','+cy,fill:hue,stroke:sc,'stroke-width':sw},svg);
+   txt(svg,cx,cy+5,String(nr),13,fg,'bold');
+  }
+ }
+ var m=0,done=0;
+ for(n=1;n<=S.n;n++){if(S.e[n]){done++;if(S.a[n]&&S.e[n].p>S.a[n].p)m++;}}
+ $('kinfo').innerHTML='Rückmeldungen: '+done+' von '+S.n+(modus==='jetzt'&&hasSnap()?' &middot; Weiter als zu Beginn (dicker Rand): '+m:'');
+}
+function hasSnap(){for(var k in S.a)return true;return false;}
+function showView(id){
+ var v=['karte','eingabe','lehr'],j;
+ for(j=0;j<v.length;j++){
+  $('v-'+v[j]).className='view'+(v[j]===id?' on':'');
+  $('t-'+v[j]).className='tab'+(v[j]===id?' on':'');
+ }
+ if(id==='karte')drawMap();
+ if(id==='eingabe')resetEingabe();
+}
+$('t-karte').onclick=function(){showView('karte');};
+$('t-eingabe').onclick=function(){showView('eingabe');};
+$('t-lehr').onclick=function(){showView('lehr');};
+$('b-jetzt').onclick=function(){modus='jetzt';$('b-jetzt').className='btn pri';$('b-anfang').className='btn sec';drawMap();};
+$('b-anfang').onclick=function(){modus='anfang';$('b-anfang').className='btn pri';$('b-jetzt').className='btn sec';drawMap();};
+
+var cur=0,tm=null;
+function resetEingabe(){
+ cur=0;if(tm){clearTimeout(tm);tm=null;}
+ $('e1').style.display='block';$('e2').style.display='none';$('e3').style.display='none';
+ var g=$('numgrid'),n,html='';
+ for(n=1;n<=S.n;n++){html+='<button type="button" class="num" data-n="'+n+'">'+n+'</button>';}
+ g.innerHTML=html;
+ var bs=g.getElementsByTagName('button'),k;
+ for(k=0;k<bs.length;k++){bs[k].onclick=pickNum;}
+}
+function pickNum(){
+ cur=parseInt(this.getAttribute('data-n'),10);
+ $('enr').textContent='(Nummer '+cur+')';
+ var html='',j;
+ for(j=0;j<POS.length;j++){
+  var p=POS[j],c='st'+(p.k==='k'?' k':'')+(p.k==='ziel'?' ziel':'');
+  var lab=(p.k==='st')?'Station '+p.t:p.t;
+  if(p.k==='k')lab=p.n;
+  html+='<button type="button" class="'+c+'" data-p="'+j+'">'+lab+(p.k==='st'?'<small>'+p.n+'</small>':'')+'</button>';
+ }
+ $('stgrid').innerHTML=html;
+ var bs=$('stgrid').getElementsByTagName('button'),k;
+ for(k=0;k<bs.length;k++){bs[k].onclick=pickPos;}
+ $('e1').style.display='none';$('e2').style.display='block';
+}
+function pickPos(){
+ var p=parseInt(this.getAttribute('data-p'),10);
+ S.e[cur]={p:p,t:new Date().getTime()};save();
+ $('e2').style.display='none';$('e3').style.display='block';
+ $('edanke').innerHTML='Danke, Nummer '+cur+'!<br><span style="font-size:22px;font-weight:normal">Du bist bei: '+(POS[p].k==='st'?'Station '+POS[p].t+' '+POS[p].n:(POS[p].n||POS[p].t))+'</span>';
+ tm=setTimeout(resetEingabe,2200);
+}
+$('e-zurueck').onclick=resetEingabe;
+
+$('pin-ok').onclick=function(){
+ if($('pin').value===PIN){$('lock').style.display='none';$('lehrbox').style.display='block';$('pin').value='';$('pinmsg').textContent='';renderLehr();}
+ else{$('pinmsg').textContent='Falscher Code.';}
+};
+function nameOf(p){return POS[p].k==='st'?'Station '+POS[p].t+' '+POS[p].n:(POS[p].n||POS[p].t);}
+function renderLehr(){
+ $('nval').textContent=S.n;
+ var h='<tr><th>Nr.</th><th>Station</th></tr>',n;
+ for(n=1;n<=S.n;n++){h+='<tr><td>'+n+'</td><td>'+(S.e[n]?nameOf(S.e[n].p):'keine Rückmeldung')+'</td></tr>';}
+ $('tab').innerHTML=h;
+}
+$('n-minus').onclick=function(){if(S.n>1){S.n--;save();renderLehr();}};
+$('n-plus').onclick=function(){if(S.n<40){S.n++;save();renderLehr();}};
+$('b-snap').onclick=function(){
+ var n,o={};for(n in S.e){o[n]={p:S.e[n].p,t:S.e[n].t};}
+ S.a=o;save();$('lmsg').textContent='Stundenbeginn festgehalten.';
+};
+$('b-demo').onclick=function(){
+ var n,a=[0,1,1,2,2,3,4,0,1,3,5,4,2,1,0,2,3,4,1,2,5,3,2,1,4,6],e={};
+ S.a={};S.e={};
+ for(n=1;n<=S.n;n++){var p=a[(n-1)%a.length];S.a[n]={p:p,t:1};var q=p+((n%3===0)?1:((n%5===0)?2:0));if(q>12)q=12;S.e[n]={p:q,t:2};}
+ save();renderLehr();$('lmsg').textContent='Beispieldaten gesetzt.';
+};
+$('b-reset').onclick=function(){
+ if(window.confirm('Alle Rückmeldungen auf diesem iPad löschen?')){S.e={};S.a={};save();renderLehr();$('lmsg').textContent='Zurückgesetzt.';}
+};
+$('b-export').onclick=function(){
+ var n,parts=[];
+ for(n in S.e){parts.push(n+'.'+S.e[n].p+'.'+S.e[n].t);}
+ $('code').value='v1|'+S.n+'|'+parts.join(';');
+ $('lmsg').textContent='Code erzeugt. Zum Kopieren markieren.';
+ $('code').focus();$('code').select();
+};
+$('b-import').onclick=function(){
+ var s=$('code').value.replace(/^\s+|\s+$/g,''),a=s.split('|');
+ if(a.length<3||a[0]!=='v1'){$('lmsg').textContent='Code nicht erkannt.';return;}
+ var items=a[2]?a[2].split(';'):[],j,cnt=0;
+ for(j=0;j<items.length;j++){
+  var f=items[j].split('.');if(f.length!==3)continue;
+  var n=parseInt(f[0],10),p=parseInt(f[1],10),t=parseInt(f[2],10);
+  if(!(n>=1&&n<=40&&p>=0&&p<POS.length))continue;
+  if(!S.e[n]||S.e[n].t<t){S.e[n]={p:p,t:t};cnt++;}
+ }
+ var nn=parseInt(a[1],10);if(nn>S.n&&nn<=40)S.n=nn;
+ save();renderLehr();$('lmsg').textContent=cnt+' Einträge übernommen.';
+};
+
+var q=window.location.search;
+if(q.indexOf('modus=eingabe')>-1){
+ $('tabs').style.display='none';showView('eingabe');
+}else{drawMap();}
+})();
+</script>
+</body>
+</html>
