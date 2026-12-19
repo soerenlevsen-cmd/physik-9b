@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Demo: Mathe MSA Funktionen mit Fehlerdiagnose</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="klein">Demo · MSA Mathematik</div>
+  <h1>Funktionen: Rechteck zwischen zwei Geraden</h1>
+</div></header>
+<main class="wrap">
+
+<div class="demo-hinweis"><b>Demo-Version zum Ausprobieren.</b> Ein Kapitel (Funktionen) mit eigenen Zahlen. Aufgabentyp und Lösungslogik orientieren sich am Übungsheft MSA Mathematik 2025/26 des Landes Schleswig-Holstein (Aufgabe B3). Zahlen und Texte sind neu.</div>
+
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" data-tab="schueler" aria-selected="true">Aufgaben</button>
+  <button type="button" role="tab" data-tab="lehr" aria-selected="false">So funktioniert's (Lehrkraft)</button>
+</div>
+
+<div id="schueler" class="pane">
+  <div class="karte">
+    <p>Die Gerade <i>f</i> hat die Gleichung <b>f(x) = 1,5 · x</b>, die Gerade <i>g</i> die Gleichung <b>g(x) = −0,5 · x + 8</b>.</p>
+    <p>Der Punkt <b>P</b> liegt auf <i>f</i>, der Punkt <b>C</b> auf <i>g</i>. Beide sind gleich hoch. A und B liegen auf der x-Achse direkt unter P und C. So entsteht das Rechteck <b>ABCP</b>.</p>
+    <p class="mute">Verschiebe P und beobachte das Rechteck.</p>
+    <div id="ausgang"></div>
+  </div>
+  <div id="aufgaben"></div>
+</div>
+
+<div id="lehr" class="pane" hidden>
+  <div class="karte">
+    <h2>Idee in einem Satz</h2>
+    <p>Falsche Antworten werden nicht nur als „falsch“ markiert, sondern einem <b>Fehlerbild</b> zugeordnet. Zu jedem Fehlerbild gibt es eine Rückmeldung und eine Animation, die die passende <b>Grundvorstellung</b> stärkt. Dazu kommen bis zu drei gestufte Hilfen.</p>
+    <div class="pipe"><span>Erwartungshorizont</span><i>→</i><span>Aufgabe + Lösung</span><i>→</i><span>Fehlerbild-Katalog</span><i>→</i><span>Diagnose</span><i>→</i><span>Grundvorstellung (Animation)</span><i>→</i><span>Tipp 1–3</span></div>
+    <h2>Fehlerbild-Katalog dieses Kapitels</h2>
+    <p class="mute">Die typischen Werte sind aus der Lösung berechnet (zum Beispiel „Plus statt mal“). Die Fehlerbilder sind didaktisch abgeleitet und von der Lehrkraft zu prüfen. Im Erwartungshorizont selbst stehen sie nicht.</p>
+    <div id="katalog" style="overflow:auto"></div>
+    <h2>So sieht eine Aufgabe in der Datei aus</h2>
+    <pre class="json" id="jsonbsp"></pre>
+    <h2>Grenzen</h2>
+    <ul>
+      <li>Erkannt werden <b>Zahlenantworten</b>. Freie Begründungen (Aufgabe 5) laufen über einen Selbstcheck mit Musterlösung.</li>
+      <li>Ein Fehler, der nicht im Katalog steht, bekommt nur den Hinweis auf die Tipps. Der Katalog wächst mit den Rückmeldungen.</li>
+      <li>Alles läuft im Browser. Kein Login, keine Namen, keine KI zur Laufzeit.</li>
+      <li>Statistik: anonyme Zähl-Ereignisse (zum Beispiel „Fehlerbild Plus-statt-mal wurde ausgelöst“). Keine Nutzerkennung.</li>
+    </ul>
+    <h2>Nutzung auf diesem Gerät</h2>
+    <div style="overflow:auto"><table id="stat"></table></div>
+    <p><button type="button" class="btn sek" id="reset">Zähler auf diesem Gerät zurücksetzen</button></p>
+    <h2>Fragen an euch</h2>
+    <ol>
+      <li>Würden Schülerinnen und Schüler so arbeiten? Was fehlt oder stört?</li>
+      <li>Welche typischen Fehler aus eurem Unterricht fehlen im Katalog?</li>
+      <li>Welches andere Kapitel sollte als Nächstes dran sein?</li>
+    </ol>
+  </div>
+</div>
+
+<footer>Demo · nicht verlinkt, nicht für Suchmaschinen</footer>
+</main>
+<script src="aufgaben.js"></script>
+<script src="module.js"></script>
+<script src="app.js"></script>
+<script data-goatcounter="https://physik9b-lernseite.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
