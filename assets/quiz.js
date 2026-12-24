@@ -1,9 +1,9 @@
 // Selbsttest: nichts wird gespeichert oder gesendet.
-document.querySelectorAll('.quiz').forEach(function (box) {
+document.querySelectorAll('.quiz:not(#trainer)').forEach(function (box) {
   var fragen = JSON.parse(box.querySelector('script[type="application/json"]').textContent);
   var richtig = 0, beantwortet = 0;
   var anzeige = document.createElement('p'); anzeige.className = 'punkte';
-  function stand() { anzeige.textContent = 'Richtig: ' + richtig + ' von ' + fragen.length + (beantwortet === fragen.length ? (richtig === fragen.length ? '. Stark, alles richtig!' : '. Schau dir die Erklärungen an und probiere es später noch einmal.') : ''); }
+  function stand() { anzeige.textContent = beantwortet < fragen.length ? '' : richtig === fragen.length ? 'Stark, alles richtig!' : 'Lest euch die Erklärungen durch und probiert es morgen noch einmal.'; }
   fragen.forEach(function (f, n) {
     var d = document.createElement('div'); d.className = 'frage';
     d.innerHTML = '<b>' + (n + 1) + '. ' + f.q + '</b>';

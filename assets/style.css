@@ -73,3 +73,19 @@ svg.sb .treffer:hover{fill:rgba(15,124,138,.15)}
 .sb-link a{text-decoration:none}
 .sb-link a::before{content:"⚡ "}
 .grid2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.grid2>*{min-width:0}
+.aufg,h2{scroll-margin-top:12px}
+.tipp{background:rgba(224,161,0,.10);border-radius:10px;padding:6px 12px}.tipp p{margin:.4rem 0}
+.marke{float:right;font-size:.82rem;font-weight:700;margin-left:8px}.marke.ok{color:var(--gruen)}.marke.nochmal{color:var(--rot)}
+.klappt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.klappt button{font:inherit;min-height:44px;padding:6px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.klappt button[aria-pressed=true]{border:2px solid var(--teal);font-weight:700}
+#weiter ol{margin:.5rem 0;padding-left:1.4rem}#weiter li{margin:.4rem 0}#weiter a{font-weight:700}
+#trainer .text{font-size:1.12rem;font-weight:600;margin:.4rem 0 .8rem}#trainer .frage:focus{outline:none}
+#trainer select{font:inherit;max-width:100%;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.quiz button{min-height:44px}
+.quiz button.gross{display:block;width:100%;margin-top:14px;text-align:center;font-weight:700;background:#0f7c8a;color:#fff;border-color:#0f7c8a}
+.zahl{display:flex;gap:8px;align-items:center}.zahl input{font:inherit;font-size:1.2rem;width:8.5rem;padding:9px 12px;border-radius:10px;border:2px solid var(--teal);background:var(--bg);color:var(--ink)}
+.zahl input.richtig{border-color:var(--gruen)}.zahl input.falsch{border-color:var(--rot)}
+@media(max-width:600px){nav.themen{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}nav.themen::-webkit-scrollbar{display:none}nav.themen a{white-space:nowrap;padding:8px 13px}
+.aufg table,main>div>table{font-size:.82rem}.aufg td,.aufg th{padding:5px 5px}}
+@media print{h2{break-after:avoid}.marke,.klappt{display:none}}
