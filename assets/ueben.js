@@ -40,15 +40,24 @@ var Speicher = {
     if (!gehakt && !document.querySelector('.kann')) punkt('checkliste.html', 'Was kann ich schon?', 'Hakt ab, was ihr sicher könnt. Dauert drei Minuten.');
     if (nochmal.length) { var s = auf[nochmal[0]]; punkt(s.p + '#' + nochmal[0], 'Nochmal versuchen:', s.t); }
     if (gehakt) {
-      var offen = K.map(function (x, i) { return { p: x[0], n: x[1], t: x[2], i: i }; }).filter(function (x) { return !kann[x.i]; }).sort(function (a, b) { return a.n - b.n || a.i - b.i; });
+      var offen = K.map(function (x, i) { return { p: x[0], n: x[1], t: x[2], i: i, ab: x[3] }; }).filter(function (x) { return !kann[x.i] && frei(x.ab); }).sort(function (a, b) { return a.n - b.n || a.i - b.i; });
       if (offen.length) punkt(offen[0].p, 'Das fehlt euch noch:', offen[0].t + '.');
-      else punkt('probearbeit.html', 'Probearbeit schreiben.', 'Ihr habt alles abgehakt.');
+      else if (!frei('2027-01-12')) punkt('probearbeit.html', 'Probearbeit schreiben.', 'Ihr habt alles abgehakt.');
     }
     punkt('trainer.html', 'Zehn Fragen im Trainer.', Object.keys(tr).length ? 'Was neulich nicht geklappt hat, kommt wieder dran.' : 'Alle Themen gemischt, dauert etwa zehn Minuten.');
     var ol = w.querySelector('ol'); ol.textContent = ''; L.slice(0, 3).forEach(function (x) { ol.appendChild(x); });
   }
   weiter(); document.addEventListener('change', function () { setTimeout(weiter, 0); });
   window.addEventListener('pageshow', weiter);
+  // Neu starten: für geteilte iPads, in zwei Schritten
+  document.querySelectorAll('[data-neustart]').forEach(function (b) {
+    var p = b.parentNode.querySelector('p');
+    b.onclick = function () {
+      if (!b.dataset.sicher) { b.dataset.sicher = 1; b.textContent = 'Ja, alles löschen'; p.textContent = 'Alle Haken und Übungsergebnisse auf diesem iPad werden gelöscht. Tippt noch einmal, wenn ihr das wollt.'; return; }
+      try { ['kann9b', 'aufg9b', 'trainer9b'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+      location.reload();
+    };
+  });
   // aktives Thema in der Leiste sichtbar machen
   var n = document.querySelector('nav.themen'), akt = n && n.querySelector('.akt');
   if (akt && n.scrollWidth > n.clientWidth) n.scrollLeft = akt.offsetLeft - n.offsetLeft - 16;

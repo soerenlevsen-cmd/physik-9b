@@ -19,6 +19,21 @@
     'g-dose': ['knotenregel', function () { var g = misch(geraet).slice(0, 3), s = g[0][1] + g[1][1] + g[2][1], ja = s <= 16;
       return { q: 'An einer Mehrfachsteckdose (höchstens 16 A) laufen gleichzeitig: ' + g.map(function (x) { return x[0] + ' (' + z(x[1]) + ' A)'; }).join(', ') + '. Ist das erlaubt?', o: ['Ja', 'Nein'], a: ja ? 0 : 1, fest: 1, e: g.map(function (x) { return z(x[1]) + ' A'; }).join(' + ') + ' = ' + z(s) + ' A. Das ist ' + (ja ? 'höchstens 16 A, also erlaubt.' : 'mehr als 16 A. Kabel und Kontakte werden zu heiß, es kann brennen.') }; }]
   };
+  function ein(x) { return x[zuf(0, x.length - 1)]; }
+  var IA = [0.1, 0.2, 0.25, 0.4, 0.5, 2, 4], G2 = {
+    'g-masche': ['widerstand', function () { var q = ein([6, 9, 12]), a = zuf(1, q - 1); return { q: 'Lampe und Draht sind in Reihe an ' + q + ' V. An der Lampe liegen ' + a + ' V. Welche Spannung liegt am Draht?', w: q - a, u: 'V', e: 'Maschenregel: ' + q + ' V − ' + a + ' V = ' + (q - a) + ' V.' }; }, '2027-02-15'],
+    'g-laenge': ['widerstand', function () { var i = zuf(60, 240, 20), n = ein([2, 4]); return { q: 'Durch 1 m Draht fließen ' + i + ' mA. Der Draht wird bei gleicher Spannung ' + n + '-mal so lang. Wie groß ist die Stromstärke dann?', w: i / n, u: 'mA', e: n + '-mal so lang heißt: ' + i + ' mA : ' + n + ' = ' + z(i / n) + ' mA.' }; }, '2027-01-25'],
+    'g-prop': ['ohm', function () { var u = zuf(1, 3), i = zuf(20, 120, 10), n = zuf(2, 4); return { q: 'Bei ' + u + ' V fließen durch einen Draht ' + i + ' mA. Wie groß ist die Stromstärke bei ' + u * n + ' V?', w: i * n, u: 'mA', e: n + '-fache Spannung, ' + n + '-fache Stromstärke: ' + n + ' · ' + i + ' mA = ' + i * n + ' mA.' }; }, '2027-02-22'],
+    'g-r': ['ohm', function () { var i = ein(IA), r = zuf(4, 60, 2); return { q: 'U = ' + z(r * i) + ' V, I = ' + z(i) + ' A. Berechnet den Widerstand.', w: r, u: 'Ω', e: 'R = U : I = ' + z(r * i) + ' V : ' + z(i) + ' A = ' + r + ' Ω.' }; }, '2027-03-01'],
+    'g-rma': ['ohm', function () { var i = ein([0.1, 0.2, 0.25, 0.3, 0.5]), r = zuf(10, 60, 10); return { q: 'An einem Draht liegen ' + z(r * i) + ' V. Es fließen ' + i * 1000 + ' mA. Berechnet den Widerstand.', w: r, u: 'Ω', e: i * 1000 + ' mA = ' + z(i) + ' A. R = ' + z(r * i) + ' V : ' + z(i) + ' A = ' + r + ' Ω.' }; }, '2027-03-01'],
+    'g-i': ['ohm', function () { var i = ein(IA), r = zuf(10, 60, 5); return { q: 'Ein Draht hat ' + r + ' Ω und liegt an ' + z(r * i) + ' V. Berechnet die Stromstärke.', w: i, u: 'A', e: 'I = U : R = ' + z(r * i) + ' V : ' + r + ' Ω = ' + z(i) + ' A.' }; }, '2027-03-01'],
+    'g-p': ['leistung', function () { var i = ein([0.5, 1, 2, 4, 5, 8, 10]); return { q: 'Ein Gerät läuft an 230 V mit ' + z(i) + ' A. Berechnet die Leistung.', w: 230 * i, u: 'W', e: 'P = U · I = 230 V · ' + z(i) + ' A = ' + 230 * i + ' W.' }; }, '2027-03-08'],
+    'g-pi': ['leistung', function () { var i = zuf(2, 10); return { q: 'Auf einem Gerät steht: 230 V, ' + 230 * i + ' W. Berechnet die Stromstärke.', w: i, u: 'A', e: 'I = P : U = ' + 230 * i + ' W : 230 V = ' + i + ' A.' }; }, '2027-03-08'],
+    'g-kwh': ['leistung', function () { var p = ein([100, 200, 500, 1500, 2000]), t = zuf(2, 8); return { q: 'Ein Gerät hat ' + p + ' W und läuft ' + t + ' Stunden. Wie viele Kilowattstunden sind das?', w: p * t / 1000, u: 'kWh', e: p + ' W = ' + z(p / 1000) + ' kW. E = ' + z(p / 1000) + ' kW · ' + t + ' h = ' + z(p * t / 1000) + ' kWh.' }; }, '2027-03-09'],
+    'g-euro': ['leistung', function () { var e = zuf(2, 20); return { q: '1 kWh kostet 0,35 €. Was kosten ' + e + ' kWh?', w: Math.round(e * 35) / 100, u: '€', e: e + ' · 0,35 € = ' + (e * 0.35).toFixed(2).replace('.', ',') + ' €.' }; }, '2027-03-09']
+  };
+  Object.keys(G2).forEach(function (k) { if (frei(G2[k][2])) G[k] = G2[k]; });
+  D.fragen = D.fragen.filter(function (f) { return frei(f.ab); });
   var alle = D.fragen.map(function (f, i) { return { id: f.id, th: f.th, mach: function () { return { q: f.q, o: f.o, a: f.a, e: f.e }; } }; });
   Object.keys(G).forEach(function (k) { alle.push({ id: k, th: G[k][0], mach: G[k][1] }); });
   var stand = Speicher.lies(KEY), schlange, erg, nr, thema = '';
@@ -42,7 +57,7 @@
     box.textContent = '';
     var k = el('div', 'karte'); k.appendChild(el('p', '', 'Zehn Fragen, dauert etwa zehn Minuten. Rechnet auf Papier mit.'));
     var l = el('label', 'mute', 'Thema: '), s = el('select'); s.add(new Option('Alles gemischt', ''));
-    Object.keys(T).forEach(function (t) { s.add(new Option(T[t], t)); }); s.value = thema; s.onchange = function () { thema = s.value; };
+    Object.keys(T).filter(function (t) { return alle.some(function (f) { return f.th === t; }); }).forEach(function (t) { s.add(new Option(T[t], t)); }); s.value = thema; s.onchange = function () { thema = s.value; };
     l.appendChild(s); k.appendChild(l);
     var b = el('button', 'gross', 'Los geht es'); b.type = 'button'; b.onclick = start; k.appendChild(b); box.appendChild(k);
   }
@@ -79,7 +94,7 @@
       var ok1 = el('button', '', 'Prüfen'); ok1.type = 'submit'; fo.appendChild(inp); fo.appendChild(el('span', '', a.u)); fo.appendChild(ok1);
       fo.onsubmit = function (ev) {
         ev.preventDefault(); if (d.dataset.fertig) return;
-        var t = inp.value.replace(/\s|[a-zA-Z]/g, '').replace(',', '.'), v = parseFloat(t);
+        var t = inp.value.replace(/\s|[a-zA-ZΩ€]/g, '').replace(',', '.'), v = parseFloat(t);
         if (t === '' || isNaN(v) || !/^-?\d*\.?\d*$/.test(t)) { e.textContent = 'Schreibt eine Zahl, zum Beispiel 0,25.'; return; }
         d.dataset.fertig = 1; var ok = Math.abs(v - a.w) < 1e-6 + Math.abs(a.w) * 1e-6;
         inp.readOnly = true; inp.className = ok ? 'richtig' : 'falsch'; ok1.remove(); fertig(ok);

@@ -89,3 +89,7 @@ svg.sb .treffer:hover{fill:rgba(15,124,138,.15)}
 @media(max-width:600px){nav.themen{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}nav.themen::-webkit-scrollbar{display:none}nav.themen a{white-space:nowrap;padding:8px 13px}
 .aufg table,main>div>table{font-size:.82rem}.aufg td,.aufg th{padding:5px 5px}}
 @media print{h2{break-after:avoid}.marke,.klappt{display:none}}
+
+[hidden]{display:none!important}
+.neustart{border:1px dashed var(--line);border-radius:12px;padding:10px 14px;margin:14px 0}.neustart p{margin:.4rem 0 0}.neustart p:empty{display:none}
+.neustart button{font:inherit;min-height:44px;margin-left:6px;padding:6px 16px;border-radius:10px;border:1px solid var(--teal);background:var(--bg);color:var(--ink);cursor:pointer}

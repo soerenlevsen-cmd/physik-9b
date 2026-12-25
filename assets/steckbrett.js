@@ -2,7 +2,7 @@
 (function () {
   const COLS = 6, ROWS = 4, D = 90, X0 = 60, Y0 = 55;
   const U = 6;                 // Spannung der Spannungsquelle in V
-  const R = { W: 1e-4, L: 30, A: 1e-4, V: 1e7, S: 1e-4 }; // Modellwiderstände in Ohm
+  const R = { W: 1e-4, L: 30, A: 1e-4, V: 1e7, S: 1e-4, H: 16 }; // Modellwiderstände in Ohm
   const RQ = 5e-4;             // Innenwiderstand der Spannungsquelle
   // Umschalter: belegt eine Kante (Mitte -> Ausgang A) und ein Eck (Ausgang B). dreh 0..3 legt die Richtung fest.
   function umGeo(id, dreh) {
@@ -24,7 +24,7 @@
     for (const [id, p] of Object.entries(teile)) if (p.t === "U") m[umGeo(id, p.dreh).res] = id;
     return m;
   }
-  const NAMEN = { W: "Leitung", L: "Lampe", S: "Schalter", A: "Multimeter (Stromstärke)", V: "Multimeter (Spannung)", Q: "Spannungsquelle 6 V" };
+  const NAMEN = { W: "Leitung", L: "Lampe", S: "Schalter", A: "Multimeter (Stromstärke)", V: "Multimeter (Spannung)", Q: "Spannungsquelle 6 V", H: "Langer, dünner Draht (1 m)" };
   const NS = "http://www.w3.org/2000/svg";
   let werkzeug = "W";
   let teile = {};
@@ -32,6 +32,8 @@
 
   const VORLAGEN = {
     leer: {},
+    draht: { "h-1-1": "H", "h-2-1": "L", "h-3-1": "A", "v-1-1": "W", "v-1-2": "W", "v-4-1": "W", "v-4-2": "W", "h-1-3": "W", "h-2-3": "Q", "h-3-3": "W" },
+    teil: { "h-1-1": "H", "h-2-1": "L", "h-3-1": "S", "h-1-0": "V", "h-2-0": "V", "v-1-0": "W", "v-2-0": "W", "v-3-0": "W", "v-1-1": "W", "v-1-2": "W", "v-4-1": "W", "v-4-2": "W", "h-1-3": "W", "h-2-3": "Q", "h-3-3": "W" },
     umschalter: { "h-1-3": "W", "h-2-3": "Q", "h-3-3": "W", "v-1-2": "W", "v-1-1": "W", "h-1-1": ["U", 1], "h-2-1": "L", "h-3-1": "W", "h-2-0": "L", "h-3-0": "W", "v-4-0": "W", "v-4-1": "W", "v-4-2": "W" },
     wechsel: { "h-1-1": ["U", 1], "h-2-1": "W", "h-2-0": "W", "h-3-1": ["U", 3], "v-4-1": "W", "v-4-2": "W", "h-3-3": "L", "h-2-3": "Q", "h-1-3": "W", "v-1-2": "W", "v-1-1": "W" },
     ampel: { "h-1-0": ["U", 0], "h-2-0": "W", "h-3-0": "L", "h-2-1": ["U", 0], "h-3-1": "L", "h-3-2": "L", "v-4-0": "W", "v-4-1": "W", "v-4-2": "W", "h-3-3": "W", "h-2-3": "Q", "h-1-3": "W", "v-1-2": "W", "v-1-1": "W", "v-1-0": "W" },
@@ -149,6 +151,10 @@
       g.appendChild(el("circle", { cx: 0, cy: 0, r: 13, fill: karte, stroke: ink, "stroke-width": 2.5 }));
       if (t === "L") { const d = 9.2; g.appendChild(el("path", { d: `M${-d},${-d}L${d},${d}M${-d},${d}L${d},${-d}`, stroke: ink, "stroke-width": 2.5 })); }
       else g.appendChild(txt(0, 5, t, { "font-size": 15, "font-weight": 700, fill: ink }));
+    }
+    if (t === "H") {
+      g.appendChild(el("line", { x1: -30, y1: 0, x2: 30, y2: 0, stroke: ink, "stroke-width": 2.5 }));
+      g.appendChild(el("rect", { x: -18, y: -8, width: 36, height: 16, fill: karte, stroke: ink, "stroke-width": 2.5 }));
     }
     if (t === "S") {
       g.appendChild(el("line", { x1: -30, y1: 0, x2: -12, y2: 0, stroke: ink, "stroke-width": 2.5 }));
@@ -336,6 +342,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     const leiste = document.getElementById("werkzeuge");
     const knoepfe = [["W", "Leitung"], ["L", "Lampe"], ["S", "Schalter"], ["U", "Umschalter"], ["A", "Multimeter A"], ["V", "Multimeter V"], ["Q", "Spannungsquelle"], ["D", "Drehen"], ["X", "Entfernen"]];
+    if (frei('2027-01-18')) knoepfe.splice(2, 0, ["H", "Langer Draht"]);
     knoepfe.forEach(([k, name]) => {
       const b = document.createElement("button"); b.type = "button"; b.dataset.w = k; b.className = "wz" + (k === werkzeug ? " akt" : "");
       const s = el("svg", { viewBox: "-34 -18 68 36", width: 46, height: 24 });

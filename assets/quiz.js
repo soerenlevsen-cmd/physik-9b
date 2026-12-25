@@ -1,6 +1,6 @@
 // Selbsttest: nichts wird gespeichert oder gesendet.
 document.querySelectorAll('.quiz:not(#trainer)').forEach(function (box) {
-  var fragen = JSON.parse(box.querySelector('script[type="application/json"]').textContent);
+  var fragen = JSON.parse(box.querySelector('script[type="application/json"]').textContent.replace(/&nbsp;/g, '\u00a0'));
   var richtig = 0, beantwortet = 0;
   var anzeige = document.createElement('p'); anzeige.className = 'punkte';
   function stand() { anzeige.textContent = beantwortet < fragen.length ? '' : richtig === fragen.length ? 'Stark, alles richtig!' : 'Lest euch die Erklärungen durch und probiert es morgen noch einmal.'; }
@@ -28,7 +28,11 @@ document.querySelectorAll('.quiz:not(#trainer)').forEach(function (box) {
 // Countdown bis zur Arbeit
 var cd = document.getElementById('countdown');
 if (cd) {
-  var ziel = new Date(2027, 0, 12), heute = new Date(); heute.setHours(0, 0, 0, 0);
+  // Zweite Arbeit erst ab dem 01.03. ankündigen
+  var heute = new Date(window.HEUTE || Date.now()); heute.setHours(0, 0, 0, 0);
+  var zweite = heute >= new Date(2027, 2, 1), ziel = zweite ? new Date(2027, 2, 23) : new Date(2027, 0, 12);
+  if (zweite) document.getElementById('cd-tag').textContent = 'Physik-Arbeit am Dienstag, 23.03.2027';
+  document.getElementById('cd-karte').style.display = heute > ziel ? 'none' : 'flex';
   var t = Math.round((ziel - heute) / 86400000);
   cd.textContent = t > 1 ? 'noch ' + t + ' Tage' : t === 1 ? 'morgen!' : t === 0 ? 'heute!' : 'geschafft';
 }
